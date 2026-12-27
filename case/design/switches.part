@@ -1,0 +1,24 @@
+partdown 3
+part "Internals: POWER and RESET switch board" {
+  // rough: a small perfboard on the body's two bosses, with a latching POWER switch, a 6 mm RESET tact switch and the cart LED
+  material "FR4" (density: 1850 kg/m3)
+  color "#2f6b4a"
+  bought
+  designation "Self-locking push switch, 7 × 7 mm or smaller, and a 6 × 6 mm tact switch of the same height"
+
+  frame board_top = place(origin: [0, -61 mm + 9.1 mm * 0.70711, 44 mm - 9.1 mm * 0.70711], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
+  sketch board_plan on board_top { outline = rect(47.5 mm, 12 mm, center: [-77.25 mm, 2.5 mm]) }
+  board = extrude(board_plan, 1.6 mm, down: true)
+  // The switches and the LED stand on the board
+  frame switch_top = place(origin: [0, -61 mm + 4.1 mm * 0.70711, 44 mm - 4.1 mm * 0.70711], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
+  sketch switch_plan on switch_top { outline = rect(6 mm, 6 mm, center: [-86 mm, 0]) + rect(6 mm, 6 mm, center: [-67 mm, 0]) }
+  switches = extrude(switch_plan, 5.2 mm, down: true)
+  color switches.start "#1d1e21"
+  // why: the LED pushes up through a 3 mm hole from the back of the board, so the POWER key can travel 3 mm to latch its switch
+  frame led_top = place(origin: [0, -61 mm + 8.1 mm * 0.70711, 44 mm - 8.1 mm * 0.70711], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
+  sketch led_plan on led_top { lens = circle(d: 3 mm, center: [-86 mm, 5.5 mm]) }
+  led = extrude(led_plan, 5 mm, down: true)
+  color led.start "#ffd27a"
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

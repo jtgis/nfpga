@@ -1,0 +1,445 @@
+{
+ "title": "Build it",
+ "about": "Print the case and put the console together in it",
+ "show": "build",
+ "format": "4.156",
+ "inputs": [
+  "0.1 mm <= main.panel_fit <= 0.5 mm",
+  "10 mm <= body.name_h <= 12 mm",
+  "0.6 mm <= body.engrave <= 1.4 mm"
+ ],
+ "buy": [
+  {
+   "name": "{material} filament, graphite grey",
+   "parts": [
+    "nose_body.part",
+    "deck.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, black",
+   "parts": [
+    "nose_base.part",
+    "nose_flap.part",
+    "nose_reset.part",
+    "front_panel.part",
+    "rear_panel_left.part",
+    "rear_panel_right.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, red",
+   "parts": [
+    "nose_power.part"
+   ],
+   "note": "About {parts.mass as mass}, for the POWER key. A sample coil is plenty.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "M3 heat-set inserts, about 5 mm long",
+   "count": 4,
+   "note": "The 4.5 to 5 mm wide kind, for the body's corner posts"
+  },
+  {
+   "name": "M3 × 25 mm countersunk screws",
+   "count": 4,
+   "note": "Up through the base into the inserts"
+  },
+  {
+   "name": "M3 × 8 mm pan head screws",
+   "count": 5,
+   "note": "Deck to the base's posts"
+  },
+  {
+   "name": "M2.5 × 6 mm pan head screws",
+   "count": 8,
+   "note": "Reader board (6) and USB-C breakout (2)"
+  },
+  {
+   "name": "M2 × 6 mm pan head screws",
+   "count": 4,
+   "note": "microSD socket board (2) and switch board (2)"
+  },
+  {
+   "name": "M2 × 10 mm screws and M2 nuts",
+   "count": 2,
+   "note": "Only if your switches stand taller than 5 mm: the nuts pack the switch board out"
+  },
+  {
+   "name": "USB-C male plug breakout with D+ and D−",
+   "count": 1,
+   "note": "Plugs into the Nano's own USB-C, inside"
+  },
+  {
+   "name": "Stick-on rubber feet, 10 mm round",
+   "count": 4
+  },
+  {
+   "name": "Perfboard scrap, at least 48 × 12 mm",
+   "note": "For the switch board: an offcut of the reader board's sheet will do"
+  },
+  {
+   "name": "Hot glue sticks"
+  }
+ ],
+ "tools": [
+  "Soldering iron, also for the inserts",
+  "Small Phillips screwdrivers, #0 and #1",
+  "Drill with 2, 2.2, 2.7 and 3 mm bits",
+  "Hot glue gun",
+  "Hobby knife",
+  "Flush cutters",
+  "Calipers or a steel ruler"
+ ],
+ "before": [
+  {
+   "title": "Build and test the electronics",
+   "note": "Finish stages 1 to 3 of the build guide and test them on the bench.\nLeave the NES slot board's bundle about 20 cm long.\nLeave the wires to each rear socket about 15 cm, so its panel can lift out."
+  },
+  {
+   "title": "Check your two front switches",
+   "note": "POWER must latch (a self-locking push switch, 7 × 7 mm or smaller). RESET is a 6 × 6 mm tact switch.\nMeasure each from its base to the top of its button, not pressed.\nThey should match. 5 mm is right; if they're taller, note by how much."
+  },
+  {
+   "title": "Make the switch board",
+   "note": "Cut perfboard to 48 × 12 mm. Drill two 2.2 mm holes, 3 mm from each end and 3.5 mm up from the bottom edge.\nSolder POWER 12 mm right of the left hole and RESET 31 mm right of it, on that line.\nDrill a 3 mm hole 5.5 mm above POWER's centre. Push the cart LED up through it from the back until it stands 1 mm proud, and glue it.\nSolder on wires about 25 cm long."
+  },
+  {
+   "title": "Drill the reader board's screw holes",
+   "note": "Drill six 2.7 mm holes, each 3 mm in from two edges: one at each corner, and one in the middle of each long edge.\nUse any hole already there that lines up."
+  },
+  {
+   "title": "Check the rear boards' holes",
+   "note": "The USB-C breakout's two holes should be 22 mm apart, centre to centre, and the microSD socket board's 20 mm.\nIf one differs, have the rear right panel changed before you print it."
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "front_panel.part",
+    "rear_panel_left.part",
+    "rear_panel_right.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the three port panels first",
+     "note": "They're small and quick, face down as laid out, so the labels print clean.\nTry each socket in its opening now.\nIf a panel comes out rough, print it again: it lifts out of the case later.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "nose_power.part",
+    "nose_reset.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the POWER and RESET keys",
+     "note": "POWER in red, RESET in black.\nEach stands on its flange, cap up.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "nose_flap.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the NES flap",
+     "note": "On its back, barrel up, as laid out.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "nose_base.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the base",
+     "note": "Floor down, as laid out.\nIt takes 214 mm of the 220 mm bed: a skirt no more than 2 mm out, and no brim.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    },
+    {
+     "title": "Open the hinge post holes",
+     "note": "Turn a 2 mm bit through the hole in each hinge post, slowly, so the pin will turn freely.",
+     "do": {
+      "tool": "drill",
+      "on": "pin_hole",
+      "using": "twist_bit"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "nose_body.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the body top down",
+     "note": "Top down, as laid out, with no supports: every slope is 45°, and a short bridge forms over the POWER key hole.\nA skirt no more than 2 mm out, and no brim.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    },
+    {
+     "title": "Clean out the lettering",
+     "note": "Pick any strings out of the letters and numbers with a hobby knife.",
+     "do": {
+      "tool": "knife",
+      "on": "lettering"
+     }
+    },
+    {
+     "title": "Melt in the four inserts",
+     "note": "Set the body upside down.\nPress an M3 insert into each corner post with the iron at about 230 °C, straight and flush.\nLet each cool before the next.",
+     "do": {
+      "tool": "soldering_iron",
+      "does": "fasten",
+      "on": "inserts",
+      "up": "-z"
+     }
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Fit the ports into the front panel",
+   "note": "Lay the front panel face down.\nSlide the two controller ports into its frames from behind, noses through the openings.\nTack each with two dabs of hot glue: they peel off if you reprint the panel.",
+   "moves": [
+    {
+     "on": "front_panel",
+     "up": "+y"
+    },
+    {
+     "add": "ports",
+     "on": "front_panel",
+     "from": "+y",
+     "glue": true,
+     "with": "glue_gun"
+    }
+   ]
+  },
+  {
+   "title": "Set the panel in the base",
+   "note": "Lower the panel, face out, into its window at the base's front right.\nIts flared edges sit inside the wall, and the ports rest on the low platform behind it.",
+   "moves": [
+    {
+     "on": "front_panel",
+     "up": "+z"
+    },
+    {
+     "add": "base",
+     "on": "front_panel",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Fit the Nano and NES slot board",
+   "note": "Lay the Nano's carrier in the four corner clips, HDMI end to the back.\nSlide the NES slot board down into its two slotted posts, connector to the front.\nRest the reader board beside the base for now.",
+   "moves": [
+    {
+     "add": [
+      "boards",
+      "parts"
+     ],
+     "on": "base",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Hang the flap on its pin",
+   "note": "Cut 136 mm of 1.75 mm filament with a slanted tip.\nHold the flap between the hinge posts, barrel up, and push the pin in from the left, twisting, until its end is flush with the right post.\nThe flap should swing in and fall shut.",
+   "moves": [
+    {
+     "add": "flap",
+     "on": "base",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Fit the rear left panel",
+   "note": "Drop the panel into its window, face out.\nHold the DA-15 socket on from inside, wide side up, and screw its two hex posts in from outside.\nNut the yellow jack into VIDEO and the white one into AUDIO.",
+   "moves": [
+    {
+     "add": "rear_left",
+     "on": "base",
+     "from": "+z"
+    },
+    {
+     "add": "av",
+     "on": "rear_left",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Fit the rear right panel",
+   "note": "Drop the panel into its window, face out.\nPush the USB-C breakout and the microSD socket board back into their openings, and screw them to the bosses: M2.5 × 6 mm for USB-C, M2 × 6 mm for the microSD.\nPlug the microSD extension and the USB-C plug breakout into the Nano.",
+   "moves": [
+    {
+     "add": "rear_right",
+     "on": "base",
+     "from": "+z"
+    },
+    {
+     "add": "rear_boards",
+     "on": "rear_right",
+     "from": "+z",
+     "slide": [
+      0,
+      "-8 mm",
+      0
+     ]
+    }
+   ],
+   "do": {
+    "tool": "screwdriver",
+    "on": "rear_right.pilots"
+   }
+  },
+  {
+   "title": "Screw down the deck",
+   "note": "Slide the deck in under the reader board: the NES bundle goes in the notch at its left end, the Nano's wires in the notch at its right.\nScrew it to the five posts with M3 × 8 mm screws.",
+   "moves": [
+    {
+     "add": "deck",
+     "on": "base",
+     "from": "+z"
+    }
+   ],
+   "do": {
+    "tool": "screwdriver",
+    "on": "deck.screws"
+   }
+  },
+  {
+   "title": "Screw on the reader board",
+   "note": "Lay the Famicom slot board flat between the deck's two fences, connector up.\nLower the reader board over it, with the connector up through its slot.\nScrew it to the six standoffs with M2.5 × 6 mm screws.",
+   "moves": [
+    {
+     "add": "reader",
+     "on": "deck",
+     "from": "+z"
+    }
+   ],
+   "do": {
+    "tool": "screwdriver",
+    "on": "deck.pilots"
+   }
+  },
+  {
+   "title": "Drop the keys into the body",
+   "note": "Turn the body upside down on a soft cloth.\nDrop the red POWER key and the RESET key into their holes from inside, flange last.",
+   "moves": [
+    {
+     "add": [
+      "power",
+      "reset"
+     ],
+     "on": "body",
+     "from": [
+      0,
+      1,
+      -1
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Screw the switch board over them",
+   "note": "Set the board on the two bosses, switches on the keys, and screw it down with M2 × 6 mm screws.\nIf your switches stand taller than 5 mm, first pack each boss with M2 nuts by the difference, and use 10 mm screws.\nPress POWER: it should click on, and click off.",
+   "moves": [
+    {
+     "add": "switches",
+     "on": "body",
+     "from": [
+      0,
+      1,
+      -1
+     ]
+    }
+   ],
+   "do": {
+    "tool": "screwdriver",
+    "on": "body.switch_pilots"
+   }
+  },
+  {
+   "title": "Lower the body onto the base",
+   "note": "Tuck the wires in clear of the seam.\nTurn the body over and lower it straight down: the rear panels' tops go in under its hooks.\nCheck that every panel sits flat in its window.",
+   "moves": [
+    {
+     "add": "body",
+     "on": "base",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Screw the base to the body",
+   "note": "Hold them together and turn the case over.\nDrive the four M3 × 25 mm countersunk screws up into the inserts, snug but not tight.\nStick a rubber foot in each round recess.",
+   "moves": [
+    {
+     "on": "base",
+     "up": "-z"
+    }
+   ],
+   "do": {
+    "tool": "screwdriver",
+    "on": "base.screws"
+   }
+  },
+  {
+   "title": "Turn it over and test",
+   "note": "Plug in HDMI and USB-C, and press POWER: the menu comes up.\nTo reprint a panel later, take out the four screws, lift off the body and lift the panel out.",
+   "moves": [
+    {
+     "on": "base",
+     "up": "+z"
+    }
+   ]
+  }
+ ]
+}

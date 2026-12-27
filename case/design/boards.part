@@ -1,0 +1,25 @@
+partdown 3
+part "Internals: Nano carrier and NES slot board" {
+  // rough: stand-ins for the boards on the lower level, from the old case layout, with the NES cart path at x -27
+  material "FR4" (density: 1850 kg/m3)
+  color "#2f6b4a"
+  bought
+  // why: built in the electronics stages, so it isn't bought again for the case
+  designation ""
+
+  let cart_x = -27 mm
+
+  // NES slot board, standing behind the 72-pin connector
+  sketch nes_board_plan on xy(3.5 mm) { outline = rect(126 mm, 1.6 mm, center: [cart_x, 40.8 mm]) }
+  nes_board = extrude(nes_board_plan, 22 mm)
+
+  // Nano 20K carrier and the Nano on its sockets
+  sketch carrier_plan on xy(5.5 mm) { outline = rect(28 mm, 96 mm, center: [71.5 mm, 17 mm]) }
+  carrier = extrude(carrier_plan, 1.6 mm)
+  sketch nano_plan on xy(15.6 mm) { outline = rect(22.6 mm, 54.1 mm, center: [71.5 mm, 38.05 mm]) }
+  nano = extrude(nano_plan, 1.6 mm)
+  sketch sockets_plan on xy(7.1 mm) { outline = rect(2.5 mm, 50.8 mm, center: [61.5 mm, 38 mm]) + rect(2.5 mm, 50.8 mm, center: [81.5 mm, 38 mm]) }
+  sockets = extrude(sockets_plan, 8.5 mm)
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

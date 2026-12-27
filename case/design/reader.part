@@ -1,0 +1,29 @@
+partdown 3
+part "Internals: reader board and Famicom slot board" {
+  // rough: stand-ins for the boards on the deck: the reader board on six standoffs, and the Famicom slot board under it,
+  // its connector up through the reader board's slot
+  material "FR4" (density: 1850 kg/m3)
+  color "#2f6b4a"
+  bought
+  designation ""
+
+  // Reader board, with the slot the Famicom connector comes up through
+  sketch reader_plan on xy(32.5 mm) { outline = rect(150 mm, 90 mm, center: [0, 12 mm]) - rect(90 mm, 16 mm, center: [0, 18 mm]) }
+  reader = extrude(reader_plan, 1.6 mm)
+
+  // Famicom connector board, flat on the deck under the reader board
+  sketch fc_board_plan on xy(29 mm) { outline = rect(100 mm, 26 mm, center: [0, 18 mm]) }
+  fc_board = extrude(fc_board_plan, 1.6 mm)
+
+  // Chips and the Pico on the reader board (front row and rear row)
+  sketch chips_plan on xy(34.1 mm) { outline = rect(140 mm, 20 mm, center: [0, -17 mm]) + rect(120 mm, 18 mm, center: [-5 mm, 43 mm]) }
+  chips = extrude(chips_plan, 4.5 mm)
+
+  // Famicom 60-pin connector, top at z 42.6
+  sketch fc_conn_plan on xy(30.6 mm) { outline = rect(86 mm, 13 mm, center: [0, 18 mm]) }
+  fc_conn = extrude(fc_conn_plan, 12 mm)
+  color fc_conn.sides "#1d1e21"
+  color fc_conn.end "#1d1e21"
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

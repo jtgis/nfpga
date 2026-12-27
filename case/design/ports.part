@@ -1,0 +1,17 @@
+partdown 3
+part "Internals: NES controller ports" {
+  // rough: stand-ins for two 7-pin NES controller port replacements, sitting in the front panel's frames
+  material "ABS"
+  color "#2a2b2e"
+  bought
+  designation ""
+
+  let p1 = 56.7 mm
+  let p2 = 80.3 mm
+  sketch port_body_plan on xy(5.25 mm) { outline = rect(21 mm, 30 mm, center: [p1, -53.3 mm]) + rect(21 mm, 30 mm, center: [p2, -53.3 mm]) }
+  port_bodies = extrude(port_body_plan, 27 mm)
+  sketch port_nose_plan on xy(7.75 mm) { outline = rect(16.5 mm, 2.5 mm, center: [p1, -69.35 mm]) + rect(16.5 mm, 2.5 mm, center: [p2, -69.35 mm]) }
+  port_noses = extrude(port_nose_plan, 22 mm)
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

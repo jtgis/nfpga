@@ -1,0 +1,157 @@
+partdown 3
+part "nfpga Nose: graphite body" {
+  material "PETG"
+  color "#56585C"
+  // why: the only flagged overhang is a 4 mm2 lip at the POWER key hole, which bridges; no supports needed top-down
+  made by print(walls: 3, infill: 15, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  let w = 214 mm
+  let d = 142 mm
+  let h = 54 mm
+  let split = 20 mm
+  let r = 14 mm
+  let bevel = 6 mm
+  let nose = 20 mm
+  let wall = 2.6 mm
+  let skin = 3 mm
+  let cart_x = -27 mm
+  let p1 = 56.7 mm
+  let p2 = 80.3 mm
+
+  // Same port windows as the base (see there)
+  let fx0 = 45.6 mm
+  let fx1 = 91.4 mm
+  let fz0 = 5.5 mm
+  let fz1 = 31.75 mm
+  let rlx0 = -88 mm
+  let rlx1 = -10 mm
+  let rrx0 = -4 mm
+  let rrx1 = 89 mm
+  let rz0 = 6 mm
+  let rz1 = 30 mm
+  let flare = 1.7 mm
+
+  // Famicom connector at (0, 18), top at z 42.6; slot = cart 110 x 19 plus 1.3 mm all round
+  let fy = 18 mm
+  let slot_w = 112.6 mm
+  let slot_t = 21.6 mm
+  let funnel = 5 mm
+  // the sloped front runs at 45° from the front face (z = h - nose) up to the top
+  let nose_z = h - nose
+  let nose_y = -d / 2 + nose
+
+  sketch slab_plan on xy(split) { outline = rect(w, d, corner: r) }
+  slab = extrude(slab_plan, h - split)
+
+  // why: 45° bevels, not fillets, so the body prints top-down with no supports
+  top_bevel = chamfer(edges(slab.top, slab.sides), bevel)
+  soft_bevel = fillet(edges(top_bevel, slab.sides), 3.5 mm)
+
+  // The sloped front that carries the keys and the name, cut through the bevelled edge
+  sketch nose_plan on yz { wedge = polygon([[-d / 2 - 2 mm, nose_z - 2 mm], [nose_y + 2 mm, h + 2 mm], [-d / 2 - 2 mm, h + 2 mm]]) }
+  nose_cut = cut(nose_plan)
+
+  hollow = shell(open: slab.bottom, wall: wall, except: [[slab.top, skin]])
+
+  // Collar that guides a Famicom cart down onto the connector
+  sketch collar_plan on xy(h - skin + 0.5 mm) { ring = rect(slot_w + 9 mm, slot_t + 9 mm, center: [0, fy], corner: 4 mm) - rect(slot_w - 1 mm, slot_t - 1 mm, center: [0, fy], corner: 1 mm) }
+  collar = extrude(collar_plan, h - skin + 0.5 mm - 44 mm, down: true)
+
+  // Screw posts on the side walls, clear of the deck; the rear two have 45° tops that print without supports top-down.
+  // why: the front two stand in the front corners under the slope, so the switch board goes onto its bosses with nothing in the way.
+  // The slope trims them and they merge into its wall
+  sketch post_plan on xy(split) { posts = repeat(circle(d: 8 mm), at: [[-101 mm, -62 mm], [101 mm, -62 mm], [-101.5 mm, 50 mm], [101.5 mm, 50 mm]]) }
+  posts = extrude(post_plan, 43 mm - split)
+  let wedge_r = [[96.5 mm, 35.1 mm], [104.4 mm, 43 mm], [104.4 mm, 44.5 mm], [96.5 mm, 44.5 mm]]
+  let wedge_l = [[-96.5 mm, 35.1 mm], [-104.4 mm, 43 mm], [-104.4 mm, 44.5 mm], [-96.5 mm, 44.5 mm]]
+  sketch rear_wedges on xz(-45.5 mm) {
+    wr = polygon(wedge_r)
+    wl = polygon(wedge_l)
+  }
+  rear_post_tops = cut(rear_wedges, depth: 9 mm)
+  post_trim = cut(nose_plan)
+  inserts = hole(posts.start, at: [[-101 mm, -62 mm, split], [101 mm, -62 mm, split], [-101.5 mm, 50 mm, split], [101.5 mm, 50 mm, split]], d: 4.2 mm, depth: 6 mm)
+
+  // Top slot: a 45° funnel into the cart opening
+  sketch funnel_top on xy(h + 1 mm) { o = rect(slot_w + 2 * (funnel + 1 mm), slot_t + 2 * (funnel + 1 mm), center: [0, fy], corner: 4 mm) }
+  sketch funnel_low on xy(h - funnel) { o = rect(slot_w, slot_t, center: [0, fy], corner: 1 mm) }
+  slot_funnel = cut(loft: [funnel_low, funnel_top])
+  sketch slot_plan on xy(h - funnel) { o = rect(slot_w, slot_t, center: [0, fy], corner: 1 mm) }
+  slot = cut(slot_plan)
+
+  // On the sloped front: POWER and RESET keys on the left, the name over the NES door, port numbers on the right
+  frame nose_face = place(origin: [0, -d / 2 + nose / 2, nose_z + nose / 2], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
+  sketch key_plan on nose_face {
+    power = rect(15.6 mm, 15.6 mm, center: [-86 mm, 0], corner: 3.5 mm)
+    reset = circle(d: 9.6 mm, center: [-67 mm, 0])
+  }
+  key_holes = cut(key_plan, depth: 4 mm)
+
+  // Two bosses under the slope for the small board that carries the POWER and RESET switches and the cart LED
+  frame boss_seat = place(origin: [0, -61 mm + 2.4 mm * 0.70711, 44 mm - 2.4 mm * 0.70711], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
+  sketch switch_boss_plan on boss_seat { b = circle(d: 5 mm, center: [-98 mm, 0]) + circle(d: 5 mm, center: [-56.5 mm, 0]) }
+  switch_bosses = extrude(switch_boss_plan, 6.7 mm, down: true)
+  frame boss_end = place(origin: [0, -61 mm + 9.1 mm * 0.70711, 44 mm - 9.1 mm * 0.70711], z: [0, 0.70711, -0.70711], x: [1, 0, 0])
+  sketch switch_pilot_plan on boss_end { p = circle(d: 1.8 mm, center: [-98 mm, 0]) + circle(d: 1.8 mm, center: [-56.5 mm, 0]) }
+  switch_pilots = cut(switch_pilot_plan, depth: 5 mm)
+
+  // why: the user asked for lettering that prints well. Bold letters 10 mm tall, each shrunk 0.2 mm, leave every stroke and every gap at
+  // least 0.9 mm (over two nozzle widths), so the slope prints them clean top-down with no closed-up counters. The sketch sits 1 mm off the face.
+  param name_h = 10 mm in 10..12 mm "Height of the nfpga lettering"
+  param engrave = 1 mm in 0.6..1.4 mm "Depth of the lettering"
+  let k = name_h / 10 mm
+  frame nose_letters = place(origin: [0, -61 mm - 0.70711 mm, 44 mm + 0.70711 mm], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
+  sketch word_plan on nose_letters {
+    // letters placed one by one with even 2.6 mm gaps
+    n_letter = offset(text("n", height: name_h, font: bold, at: [cart_x - 18.65 mm * k, -4.5 mm * k], align: center), -0.2 mm)
+    f_letter = offset(text("f", height: name_h, font: bold, at: [cart_x - 10.45 mm * k, -4.5 mm * k], align: center), -0.2 mm)
+    p_letter = offset(text("p", height: name_h, font: bold, at: [cart_x - 2.35 mm * k, -4.5 mm * k], align: center), -0.2 mm)
+    g_letter = offset(text("g", height: name_h, font: bold, at: [cart_x + 8.05 mm * k, -4.5 mm * k], align: center), -0.2 mm)
+    a_letter = offset(text("a", height: name_h, font: bold, at: [cart_x + 18.55 mm * k, -4.5 mm * k], align: center), -0.2 mm)
+    one = offset(text("1", height: 6 mm, font: bold, at: [p1, -3 mm], align: center), -0.1 mm)
+    two = offset(text("2", height: 6 mm, font: bold, at: [p2, -3 mm], align: center), -0.1 mm)
+  }
+  lettering = cut(word_plan, depth: 1 mm + engrave)
+
+  // NES door (to z 31, under the flap's pin), with a shallow bay round it
+  sketch door_bay_plan on xz(72 mm) { bay = rect(128 mm, 30.5 mm, center: [cart_x, 17.75 mm], corner: 3 mm) }
+  door_bay = cut(door_bay_plan, depth: 2.2 mm)
+  sketch door_plan on xz(69.7 mm) { door = rect(124.6 mm, 26.8 mm, center: [cart_x, 17.6 mm]) }
+  door = cut(door_plan, depth: 4.6 mm, both: true)
+
+  // Window for the removable controller port panel
+  sketch front_window_plan on xz(69.7 mm) { window = rect(fx1 - fx0, fz1 - fz0, center: [(fx0 + fx1) / 2, (fz0 + fz1) / 2]) }
+  front_window = cut(front_window_plan, depth: 4.6 mm, both: true)
+  sketch front_flare_out on xz(70 mm) { o = rect(fx1 - fx0, fz1 - fz0, center: [(fx0 + fx1) / 2, (fz0 + fz1) / 2]) }
+  sketch front_flare_in on xz(68.3 mm) { o = rect(fx1 - fx0 + 2 * flare, fz1 - fz0 + flare, center: [(fx0 + fx1) / 2, (fz0 + fz1 - flare) / 2]) }
+  front_flare = cut(loft: [front_flare_out, front_flare_in])
+
+  // Windows for the two removable rear panels
+  sketch rear_window_plan on xz(-69.7 mm) {
+    left = rect(rlx1 - rlx0, rz1 - rz0, center: [(rlx0 + rlx1) / 2, (rz0 + rz1) / 2])
+    right = rect(rrx1 - rrx0, rz1 - rz0, center: [(rrx0 + rrx1) / 2, (rz0 + rz1) / 2])
+  }
+  rear_windows = cut(rear_window_plan, depth: 4.6 mm, both: true)
+  sketch left_flare_out on xz(-70 mm) { o = rect(rlx1 - rlx0, rz1 - rz0, center: [(rlx0 + rlx1) / 2, (rz0 + rz1) / 2]) }
+  sketch left_flare_in on xz(-68.3 mm) { o = rect(rlx1 - rlx0 + 2 * flare, rz1 - rz0 + flare, center: [(rlx0 + rlx1) / 2, (rz0 + rz1 - flare) / 2]) }
+  left_flare = cut(loft: [left_flare_out, left_flare_in])
+  sketch right_flare_out on xz(-70 mm) { o = rect(rrx1 - rrx0, rz1 - rz0, center: [(rrx0 + rrx1) / 2, (rz0 + rz1) / 2]) }
+  sketch right_flare_in on xz(-68.3 mm) { o = rect(rrx1 - rrx0 + 2 * flare, rz1 - rz0 + flare, center: [(rrx0 + rrx1) / 2, (rz0 + rz1 - flare) / 2]) }
+  right_flare = cut(loft: [right_flare_out, right_flare_in])
+
+  // Hooks that come down just inside the tops of the rear panels, so a plug can't push them in
+  sketch hook_plan on yz(-80 mm) { profile = polygon([[68.6 mm, 34.2 mm], [68.6 mm, 30.25 mm], [68.15 mm, 30.25 mm], [68.15 mm, 26.5 mm], [66.4 mm, 26.5 mm], [66.4 mm, 32 mm]]) }
+  hook = extrude(hook_plan, 10 mm)
+  more_hooks = repeat(hook, at: [[-80 mm, 0, 0], [-30 mm, 0, 0], [0, 0, 0], [46 mm, 0, 0]])
+
+  // Rear vents, above the panels
+  sketch vent_plan on xz(-69.8 mm) { vents = repeat(rect(3 mm, 9 mm, corner: 1.5 mm), at: row(from: [-69 mm, 41 mm], to: [69 mm, 41 mm], count: 24)) }
+  vents = cut(vent_plan, depth: 5 mm, both: true)
+
+  // Seat over the base's locating lip
+  rebate = lip(slab.bottom, along: hollow, width: 1.4 mm, height: -2.2 mm)
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(slab.top, at: [0, 20 mm])
+}

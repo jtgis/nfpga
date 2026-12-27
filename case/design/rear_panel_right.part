@@ -1,0 +1,57 @@
+partdown 3
+part "nfpga Nose: rear panel, SD, USB-C and HDMI" {
+  material "PETG"
+  color "#2B2C2F"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  param fit = 0.25 mm in 0.1..0.5 mm "Gap round the panel"
+  // Window in the base and body (see the base)
+  let x0 = -4 mm
+  let x1 = 89 mm
+  let z0 = 6 mm
+  let z1 = 30 mm
+  let cx = (x0 + x1) / 2
+  let cz = (z0 + z1) / 2
+
+  // The face, flush with the back: 1 mm straight, then 45° out to the inside of the wall
+  sketch face_plan on xz(-71 mm) { o = rect(x1 - x0 - 2 * fit, z1 - z0 - 2 * fit, center: [cx, cz]) }
+  face = extrude(face_plan, 1 mm)
+  sketch flare_out on xz(-70 mm) { o = rect(x1 - x0 - 2 * fit, z1 - z0 - 2 * fit, center: [cx, cz]) }
+  sketch flare_in on xz(-68.4 mm) { o = rect(x1 - x0 - 2 * fit + 3.2 mm, z1 - z0 - 2 * fit + 1.6 mm, center: [cx, cz - 0.8 mm]) }
+  flare = loft([flare_out, flare_in])
+
+  // Bosses inside for the microSD extender (M2) and the USB-C breakout (M2.5)
+  // rough: hole spacings from the old case (20 and 22 mm); check them against your boards before printing
+  sketch boss_plan on xz(-68.6 mm) {
+    sd_bosses = circle(d: 5 mm, center: [-1.5 mm, 12 mm]) + circle(d: 5 mm, center: [18.5 mm, 12 mm])
+    usb_bosses = circle(d: 6 mm, center: [24.5 mm, 12.5 mm]) + circle(d: 6 mm, center: [46.5 mm, 12.5 mm])
+  }
+  bosses = extrude(boss_plan, 5.2 mm)
+  sketch pilot_plan on xz(-63.4 mm) {
+    sd_pilots = circle(d: 1.8 mm, center: [-1.5 mm, 12 mm]) + circle(d: 1.8 mm, center: [18.5 mm, 12 mm])
+    usb_pilots = circle(d: 2.2 mm, center: [24.5 mm, 12.5 mm]) + circle(d: 2.2 mm, center: [46.5 mm, 12.5 mm])
+  }
+  pilots = cut(pilot_plan, depth: 6 mm)
+
+  // Openings: microSD slot, USB-C, and room for an HDMI plug's body (the Nano's own socket sits just inside)
+  sketch hole_plan on xz(-69.7 mm) {
+    sd = rect(13.2 mm, 3 mm, center: [8.5 mm, 12 mm], corner: 0.8 mm)
+    usb = rect(11.1 mm, 5.1 mm, center: [35.5 mm, 12.5 mm], corner: 1 mm)
+    hdmi = rect(24.5 mm, 16 mm, center: [71.5 mm, 20 mm], corner: 1 mm)
+  }
+  openings = cut(hole_plan)
+
+  // Labels, read from behind (on the back face, x runs toward -X)
+  // why: the user asked for lettering that prints well. 4 mm letters thickened 0.2 mm give strokes of about 0.9 mm that stay open on the
+  // bed face. HDMI sits beside its opening, since there's no room under it.
+  sketch label_plan on face.start {
+    hdmi_label = offset(text("HDMI", height: 4 mm, font: sans, at: [-50.5 mm, 17.5 mm], align: center), 0.2 mm)
+    usb_label = offset(text("USB", height: 4 mm, font: sans, at: [-35.5 mm, 17.5 mm], align: center), 0.2 mm)
+    sd_label = offset(text("SD", height: 4 mm, font: sans, at: [-8.5 mm, 17.5 mm], align: center), 0.2 mm)
+  }
+  labels = cut(label_plan, depth: 0.6 mm)
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(face.start, at: [-cx, cz])
+}

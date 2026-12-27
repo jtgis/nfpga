@@ -1,0 +1,144 @@
+partdown 3
+part "nfpga Nose: black base" {
+  material "PETG"
+  color "#2B2C2F"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+
+  let w = 214 mm
+  let d = 142 mm
+  let split = 20 mm
+  let r = 14 mm
+  let wall = 2.6 mm
+  let floor_t = 3 mm
+  // why: the NES cart path sits 16.5 mm left of option 8's, to make room for the removable controller port panel on the right
+  let cart_x = -27 mm
+  let deck_z = 26.5 mm
+
+  // why: the user asked for every port opening to be a removable panel that can be reprinted until it fits.
+  // Each panel sits in a window across the seam; the window's sides and bottom flare out 45° inside the wall, so the panel can't push out.
+  let fx0 = 45.6 mm
+  let fx1 = 91.4 mm
+  let fz0 = 5.5 mm
+  let fz1 = 31.75 mm
+  let rlx0 = -88 mm
+  let rlx1 = -10 mm
+  let rrx0 = -4 mm
+  let rrx1 = 89 mm
+  let rz0 = 6 mm
+  let rz1 = 30 mm
+  let flare = 1.7 mm
+
+  sketch base_plan on xy { outline = rect(w, d, corner: r) }
+  base = extrude(base_plan, split)
+  // why: a 45° chamfer on the bed edge, not a fillet, so it prints floor-down with no droop
+  foot_bevel = chamfer(edges(base.bottom, base.sides), 1.5 mm)
+  tray = shell(open: base.top, wall: wall, except: [[base.bottom, floor_t]])
+
+  // Bosses under the body's screw posts (the front two in the front corners, under the slope)
+  sketch boss_plan on xy(floor_t - 0.5 mm) { bosses = repeat(circle(d: 8 mm), at: [[-101 mm, -62 mm], [101 mm, -62 mm], [-101.5 mm, 50 mm], [101.5 mm, 50 mm]]) }
+  bosses = extrude(boss_plan, split - floor_t + 0.5 mm)
+
+  // Posts that carry the deck, clear of the cart, the jacks and the Nano; M3 screws hold the deck down
+  sketch deck_post_plan on xy(floor_t - 0.5 mm) { posts = repeat(circle(d: 7 mm), at: [[-92 mm, -25 mm], [46 mm, -25 mm], [-46 mm, 52 mm], [8 mm, 50 mm], [90 mm, 30 mm]]) }
+  deck_posts = extrude(deck_post_plan, deck_z - floor_t + 0.5 mm)
+  sketch deck_pilot_plan on xy(deck_z) { pilots = repeat(circle(d: 2.5 mm), at: [[-92 mm, -25 mm], [46 mm, -25 mm], [-46 mm, 52 mm], [8 mm, 50 mm], [90 mm, 30 mm]]) }
+  deck_pilots = cut(deck_pilot_plan, depth: 10 mm)
+
+  // NES cart rails: the cart rides 3 mm up, with a ramp at the front
+  sketch rail_plan on yz(cart_x - 59.3 mm) { rail = polygon([[-58 mm, 2.5 mm], [22 mm, 2.5 mm], [22 mm, 6 mm], [-54 mm, 6 mm], [-58 mm, 3.2 mm]]) }
+  rail_left = extrude(rail_plan, 6 mm)
+  rail_right = repeat(rail_left, count: 2, by: [112.6 mm, 0, 0])
+
+  // Tunnel walls each side of the cart; they also hold the deck up
+  sketch tunnel_plan on xy(floor_t - 0.5 mm) { walls = rect(2 mm, 74 mm, center: [cart_x - 63.3 mm, 1 mm]) + rect(2 mm, 74 mm, center: [cart_x + 63.3 mm, 1 mm]) }
+  tunnel = extrude(tunnel_plan, deck_z - floor_t + 0.5 mm)
+
+  // Slotted posts that hold the NES slot board upright behind the connector, and a low rib behind the board
+  sketch guide_plan on xy(floor_t - 0.5 mm) { guides = rect(6 mm, 6.6 mm, center: [cart_x - 63 mm, 40.8 mm]) + rect(6 mm, 6.6 mm, center: [cart_x + 63 mm, 40.8 mm]) }
+  guides = extrude(guide_plan, deck_z - floor_t + 0.5 mm)
+  sketch guide_slot_plan on xy(deck_z) { slots = rect(4 mm, 1.9 mm, center: [cart_x - 61.5 mm, 40.8 mm]) + rect(4 mm, 1.9 mm, center: [cart_x + 61.5 mm, 40.8 mm]) }
+  guide_slots = cut(guide_slot_plan, depth: deck_z - floor_t)
+  sketch board_rib_plan on xy(floor_t - 0.5 mm) { rib = rect(102 mm, 3 mm, center: [cart_x, 43.3 mm]) }
+  board_rib = extrude(board_rib_plan, 5.5 mm)
+
+  // Hinge posts for the NES flap, one at each end of the door.
+  // The 1.75 mm filament pin slides in from the left, over the base wall, before the body goes on
+  sketch hinge_plan on yz(cart_x - 66.9 mm) { post = rect(5.2 mm, 17.5 mm, center: [-66 mm, 11.25 mm]) + rect(4.6 mm, 11.7 mm, center: [-65.7 mm, 25.35 mm]) }
+  hinge_left = extrude(hinge_plan, 4.6 mm)
+  hinge_right = repeat(hinge_left, count: 2, by: [129.2 mm, 0, 0])
+  sketch pin_plan on yz(cart_x) { pin = circle(d: 1.9 mm, center: [-66 mm, 28.6 mm]) }
+  pin_hole = cut(pin_plan)
+
+  // Corner clips and pads for the Nano's carrier board
+  sketch clip_plan on xy(floor_t - 0.5 mm) {
+    c1 = polygon([[56.1 mm, -32.4 mm], [63.5 mm, -32.4 mm], [63.5 mm, -31.2 mm], [57.3 mm, -31.2 mm], [57.3 mm, -25 mm], [56.1 mm, -25 mm]])
+    c2 = polygon([[86.9 mm, -32.4 mm], [86.9 mm, -25 mm], [85.7 mm, -25 mm], [85.7 mm, -31.2 mm], [79.5 mm, -31.2 mm], [79.5 mm, -32.4 mm]])
+    c3 = polygon([[56.1 mm, 67.15 mm], [56.1 mm, 59 mm], [57.3 mm, 59 mm], [57.3 mm, 65.2 mm], [63.5 mm, 65.2 mm], [63.5 mm, 67.15 mm]])
+    c4 = polygon([[86.9 mm, 67.15 mm], [79.5 mm, 67.15 mm], [79.5 mm, 65.2 mm], [85.7 mm, 65.2 mm], [85.7 mm, 59 mm], [86.9 mm, 59 mm]])
+  }
+  clips = extrude(clip_plan, 7 mm)
+  sketch pad_plan on xy(floor_t - 0.5 mm) { pads = repeat(rect(5 mm, 5 mm), at: [[60 mm, -28.5 mm], [83 mm, -28.5 mm], [60 mm, 62.5 mm], [83 mm, 62.5 mm]]) }
+  pads = extrude(pad_plan, 3 mm)
+
+  // The controller ports rest on this platform, and the stop behind them takes the push of a plug
+  sketch port_bed_plan on xy(floor_t - 0.5 mm) { bed = rect(48 mm, 29.85 mm, center: [68.5 mm, -53.225 mm]) }
+  port_bed = extrude(port_bed_plan, 2.6 mm)
+  sketch port_stop_plan on xy(floor_t - 0.5 mm) { stop = rect(46 mm, 2 mm, center: [68.5 mm, -37.1 mm]) }
+  port_stop = extrude(port_stop_plan, 11.5 mm)
+
+  // Ribs on the floor just inside the rear panels keep their bottoms from being pushed in
+  sketch rear_rib_plan on xy(floor_t - 0.5 mm) { ribs = rect(74 mm, 2 mm, center: [-49 mm, 67.15 mm]) + rect(91 mm, 2 mm, center: [42.5 mm, 67.15 mm]) }
+  rear_ribs = extrude(rear_rib_plan, 5 mm)
+  // Low fillets of material join the platform and the ribs to the wall under the panels, so no hairline slot is left there
+  sketch sill_plan on xy(floor_t - 0.5 mm) {
+    front_sill = rect(48 mm, 0.7 mm, center: [68.5 mm, -68.25 mm])
+    rear_sills = rect(74 mm, 0.7 mm, center: [-49 mm, 68.25 mm]) + rect(91 mm, 0.7 mm, center: [42.5 mm, 68.25 mm])
+  }
+  sills = extrude(sill_plan, 1.2 mm)
+
+  // NES door, with a shallow bay round it
+  sketch door_bay_plan on xz(72 mm) { bay = rect(128 mm, 30.5 mm, center: [cart_x, 17.75 mm], corner: 3 mm) }
+  door_bay = cut(door_bay_plan, depth: 2.2 mm)
+  sketch door_plan on xz(69.7 mm) { door = rect(124.6 mm, 26.8 mm, center: [cart_x, 17.6 mm]) }
+  door = cut(door_plan, depth: 4.6 mm, both: true)
+  // A low sill just inside the door: the flap hangs against it, and its ramp leads a cart in
+  sketch sill_ramp_plan on yz(cart_x - 62.3 mm) { ramp = polygon([[-68.6 mm, 2.5 mm], [-68.6 mm, 4.2 mm], [-67.3 mm, 5.5 mm], [-65.8 mm, 5.5 mm], [-65.8 mm, 2.5 mm]]) }
+  flap_sill = extrude(sill_ramp_plan, 124.6 mm)
+
+  // Window for the removable controller port panel
+  sketch front_window_plan on xz(69.7 mm) { window = rect(fx1 - fx0, fz1 - fz0, center: [(fx0 + fx1) / 2, (fz0 + fz1) / 2]) }
+  front_window = cut(front_window_plan, depth: 4.6 mm, both: true)
+  sketch front_flare_out on xz(70 mm) { o = rect(fx1 - fx0, fz1 - fz0, center: [(fx0 + fx1) / 2, (fz0 + fz1) / 2]) }
+  sketch front_flare_in on xz(68.3 mm) { o = rect(fx1 - fx0 + 2 * flare, fz1 - fz0 + flare, center: [(fx0 + fx1) / 2, (fz0 + fz1 - flare) / 2]) }
+  front_flare = cut(loft: [front_flare_out, front_flare_in])
+
+  // Windows for the two removable rear panels
+  sketch rear_window_plan on xz(-69.7 mm) {
+    left = rect(rlx1 - rlx0, rz1 - rz0, center: [(rlx0 + rlx1) / 2, (rz0 + rz1) / 2])
+    right = rect(rrx1 - rrx0, rz1 - rz0, center: [(rrx0 + rrx1) / 2, (rz0 + rz1) / 2])
+  }
+  rear_windows = cut(rear_window_plan, depth: 4.6 mm, both: true)
+  sketch left_flare_out on xz(-70 mm) { o = rect(rlx1 - rlx0, rz1 - rz0, center: [(rlx0 + rlx1) / 2, (rz0 + rz1) / 2]) }
+  sketch left_flare_in on xz(-68.3 mm) { o = rect(rlx1 - rlx0 + 2 * flare, rz1 - rz0 + flare, center: [(rlx0 + rlx1) / 2, (rz0 + rz1 - flare) / 2]) }
+  left_flare = cut(loft: [left_flare_out, left_flare_in])
+  sketch right_flare_out on xz(-70 mm) { o = rect(rrx1 - rrx0, rz1 - rz0, center: [(rrx0 + rrx1) / 2, (rz0 + rz1) / 2]) }
+  sketch right_flare_in on xz(-68.3 mm) { o = rect(rrx1 - rrx0 + 2 * flare, rz1 - rz0 + flare, center: [(rrx0 + rrx1) / 2, (rz0 + rz1 - flare) / 2]) }
+  right_flare = cut(loft: [right_flare_out, right_flare_in])
+
+  // Vents under the Nano
+  sketch vent_plan on xy(floor_t + 1 mm) { vents = repeat(rect(18 mm, 3 mm, corner: 1 mm), at: row(from: [71.5 mm, -19 mm], to: [71.5 mm, 44 mm], count: 8)) }
+  vents = cut(vent_plan, depth: 6 mm)
+
+  // M3 screws up into the body's posts, and recesses for stick-on feet
+  screws = hole(base.bottom, at: [[-101 mm, -62 mm, 0], [101 mm, -62 mm, 0], [-101.5 mm, 50 mm, 0], [101.5 mm, 50 mm, 0]], d: 3.4 mm, countersink_d: 6.6 mm)
+  feet = hole(base.bottom, at: [[-82 mm, -56 mm, 0], [82 mm, -56 mm, 0], [-82 mm, 56 mm, 0], [82 mm, 56 mm, 0]], d: 10.5 mm, depth: 1.2 mm)
+
+  // Locating lip that the body sits over
+  seat = lip(base.top, along: tray, width: 1.2 mm, height: 2 mm)
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The flap's pin axis, between the hinge posts above the door
+  frame flap_hinge = place(origin: [cart_x, -66 mm, 28.6 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(base.bottom, at: [0, 0])
+}

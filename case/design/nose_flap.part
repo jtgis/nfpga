@@ -1,0 +1,27 @@
+partdown 3
+part "nfpga Nose: NES flap" {
+  material "PETG"
+  color "#2A2B2E"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  let cart_x = -27 mm
+
+  // The NES cart pushes this in; it swings on a 1.75 mm filament pin through its barrel.
+  // why: the panel hangs just behind the pin, so its weight swings it shut against the base's sill (in front of the pin it hung 18° open)
+  sketch flap_plan on xz(65.6 mm) { panel = rect(123.8 mm, 26.6 mm, center: [cart_x, 17.3 mm]) }
+  flap = extrude(flap_plan, 2.4 mm, down: true)
+  sketch barrel_plan on yz(cart_x - 61.5 mm) { barrel_shape = circle(d: 4.2 mm, center: [-66 mm, 28.6 mm]) }
+  barrel = extrude(barrel_plan, 123 mm)
+  sketch pin_plan on yz(cart_x) { pin = circle(d: 2.1 mm, center: [-66 mm, 28.6 mm]) }
+  pin_hole = cut(pin_plan)
+
+  // Finger groove across the face
+  sketch grip_plan on xz(65.6 mm) { groove = rect(110 mm, 2.4 mm, center: [cart_x, 24 mm], corner: 1.2 mm) }
+  grip = cut(grip_plan, depth: 1.2 mm)
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame flap_hinge = place(origin: [cart_x, -66 mm, 28.6 mm], z: [1, 0, 0], x: [0, 1, 0])
+  // Prints on its back, with the barrel on top
+  frame print_bed = place(flap.end, at: [27 mm, 17.3 mm])
+}

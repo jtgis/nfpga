@@ -1,0 +1,41 @@
+partdown 3
+part "nfpga Nose: front port panel" {
+  material "PETG"
+  color "#2B2C2F"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  param fit = 0.25 mm in 0.1..0.5 mm "Gap round the panel"
+  // Window in the base and body (see the base)
+  let fx0 = 45.6 mm
+  let fx1 = 91.4 mm
+  let fz0 = 5.5 mm
+  let fz1 = 31.75 mm
+  let cx = (fx0 + fx1) / 2
+  let cz = (fz0 + fz1) / 2
+  let p1 = 56.7 mm
+  let p2 = 80.3 mm
+
+  // The face, flush with the front: 1 mm straight, then 45° out to the inside of the wall, so it can't be pushed out
+  sketch face_plan on xz(71 mm) { o = rect(fx1 - fx0 - 2 * fit, fz1 - fz0 - 2 * fit, center: [cx, cz]) }
+  face = extrude(face_plan, 1 mm, down: true)
+  sketch flare_out on xz(70 mm) { o = rect(fx1 - fx0 - 2 * fit, fz1 - fz0 - 2 * fit, center: [cx, cz]) }
+  sketch flare_in on xz(68.4 mm) { o = rect(fx1 - fx0 - 2 * fit + 3.2 mm, fz1 - fz0 - 2 * fit + 1.6 mm, center: [cx, cz - 0.8 mm]) }
+  flare = loft([flare_out, flare_in])
+
+  // Frames that the two NES controller ports sit in, with a dab of hot glue that peels off for a reprint
+  sketch frame_plan on xz(68.6 mm) {
+    walls = rect(1.6 mm, 25.5 mm, center: [p1 - 11.45 mm, 18.25 mm]) + rect(2.3 mm, 25.5 mm, center: [(p1 + p2) / 2, 18.25 mm]) + rect(1.6 mm, 25.5 mm, center: [p2 + 11.45 mm, 18.25 mm])
+  }
+  frames = extrude(frame_plan, 7.8 mm, down: true)
+
+  // Openings for the ports' noses
+  sketch port_plan on xz(69.7 mm) {
+    n1 = rect(17.6 mm, 23 mm, center: [p1, 18.75 mm], corner: 1.5 mm)
+    n2 = rect(17.6 mm, 23 mm, center: [p2, 18.75 mm], corner: 1.5 mm)
+  }
+  ports = cut(port_plan)
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(face.start, at: [cx, cz])
+}

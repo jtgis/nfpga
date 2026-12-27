@@ -1,0 +1,20 @@
+partdown 3
+part "Internals: NES connector and HDMI socket" {
+  // rough: stand-ins for the NES cart connector and the Nano's HDMI socket, placed for this case
+  material "ABS"
+  color "#1d1e21"
+  bought
+  designation ""
+
+  let cart_x = -27 mm
+
+  // NES 72-pin connector, its mouth facing the flap
+  sketch nes_conn_plan on xy(7.9 mm) { outline = rect(110 mm, 16 mm, center: [cart_x, 32 mm]) }
+  nes_conn = extrude(nes_conn_plan, 14 mm)
+
+  // The Nano's own HDMI socket, just inside the rear right panel
+  sketch hdmi_plan on xy(17.2 mm) { outline = rect(15 mm, 12 mm, center: [71.5 mm, 60.2 mm]) }
+  hdmi = extrude(hdmi_plan, 5.8 mm)
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

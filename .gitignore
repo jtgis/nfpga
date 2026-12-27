@@ -1,0 +1,19 @@
+# build outputs
+reader/firmware/build/
+reader/firmware/build_w/
+reader/test/test_pads
+reader/test/test_reader
+reader/test/frame_snrom.bin
+gateware/nestang/
+marketing/frames/
+marketing/studio/node_modules/
+*.log
+__pycache__/
+# earlier designs (kept locally, not in the repo)
+archive/
+case/archive/
+marketing/*.mp4
+marketing/audio/score.wav
+reader/test/mkframe
+reader/test/test_backup
+gateware/sim/system/work/

@@ -1,0 +1,37 @@
+partdown 3
+part "nfpga Nose: deck" {
+  material "PETG"
+  color "#7d8087"
+  made by print(walls: 3, infill: 20)
+
+  // The printed deck over the NES cart tunnel; the reader board stands on it and the Famicom connector board lies under that
+  let deck_z = 26.5 mm
+  let deck_t = 2.5 mm
+  sketch deck_plan on xy(deck_z) {
+    plate = rect(192 mm, 95 mm, center: [0, 11.5 mm], corner: 3 mm)
+    // why: open notches, not holes, so wire bundles that are already soldered at both ends can slide in from the side
+    harness = rect(19 mm, 18 mm, center: [-88.5 mm, 39 mm], corner: 2 mm)
+    nano_wires = rect(19 mm, 14 mm, center: [87.5 mm, 45 mm], corner: 2 mm)
+    outline = plate - harness - nano_wires
+  }
+  deck = extrude(deck_plan, deck_t)
+
+  // M3 screws down into the base's posts
+  screws = hole(deck.end, at: [[-92 mm, -25 mm, 29 mm], [46 mm, -25 mm, 29 mm], [-46 mm, 52 mm, 29 mm], [8 mm, 50 mm, 29 mm], [90 mm, 30 mm, 29 mm]], d: 3.4 mm)
+
+  // Standoffs for the reader board, and fences that keep the Famicom connector board in place
+  sketch standoff_plan on xy(deck_z + deck_t - 0.2 mm) {
+    standoffs = repeat(circle(d: 6 mm), at: [[-72 mm, -30 mm], [0, -30 mm], [72 mm, -30 mm], [-72 mm, 54 mm], [0, 54 mm], [72 mm, 54 mm]])
+    fences = rect(2 mm, 24 mm, center: [-51.3 mm, 18 mm]) + rect(2 mm, 24 mm, center: [51.3 mm, 18 mm])
+  }
+  standoffs = extrude(standoff_plan, 3.7 mm)
+  sketch fence_cut_plan on xy(32.6 mm) { trim = rect(2.4 mm, 24.4 mm, center: [-51.3 mm, 18 mm]) + rect(2.4 mm, 24.4 mm, center: [51.3 mm, 18 mm]) }
+  fence_tops = cut(fence_cut_plan, depth: 1.1 mm)
+  sketch stop_plan on xy(deck_z + deck_t - 0.2 mm) { stops = repeat(rect(12 mm, 1.5 mm), at: [[-30 mm, 4.05 mm], [30 mm, 4.05 mm], [-30 mm, 31.95 mm], [30 mm, 31.95 mm]]) }
+  stops = extrude(stop_plan, 2.7 mm)
+  sketch pilot_plan on xy(32.5 mm) { pilots = repeat(circle(d: 2.2 mm), at: [[-72 mm, -30 mm], [0, -30 mm], [72 mm, -30 mm], [-72 mm, 54 mm], [0, 54 mm], [72 mm, 54 mm]]) }
+  pilots = cut(pilot_plan, depth: 5 mm)
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(deck.start, at: [0, -11.5 mm])
+}

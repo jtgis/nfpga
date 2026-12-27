@@ -1,0 +1,17 @@
+partdown 3
+part "Internals: USB-C and microSD boards" {
+  // rough: a USB-C breakout and a microSD extender's socket board, screwed to the rear right panel's bosses
+  material "FR4" (density: 1850 kg/m3)
+  color "#2f6b4a"
+  bought
+  designation "USB-C female breakout with D+ and D− (16-pin), and a microSD extension cable, 25 cm or longer"
+
+  sketch boards_plan on xz(-63.4 mm) { outline = rect(28 mm, 12 mm, center: [35.5 mm, 12.5 mm]) + rect(25 mm, 10 mm, center: [8.5 mm, 12 mm]) }
+  boards = extrude(boards_plan, 1.6 mm)
+  // The sockets face the panel's openings
+  sketch sockets_plan on xz(-63.2 mm) { outline = rect(9 mm, 3.3 mm, center: [35.5 mm, 12.5 mm]) + rect(12 mm, 2 mm, center: [8.5 mm, 12 mm]) }
+  sockets = extrude(sockets_plan, 7.4 mm, down: true)
+  color sockets.end "#9aa0a6"
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

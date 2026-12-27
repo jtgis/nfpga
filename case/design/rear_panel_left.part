@@ -1,0 +1,46 @@
+partdown 3
+part "nfpga Nose: rear panel, expansion and AV" {
+  material "PETG"
+  color "#2B2C2F"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  param fit = 0.25 mm in 0.1..0.5 mm "Gap round the panel"
+  // Window in the base and body (see the base)
+  let x0 = -88 mm
+  let x1 = -10 mm
+  let z0 = 6 mm
+  let z1 = 30 mm
+  let cx = (x0 + x1) / 2
+  let cz = (z0 + z1) / 2
+
+  // The face, flush with the back: 1 mm straight, then 45° out to the inside of the wall
+  sketch face_plan on xz(-71 mm) { o = rect(x1 - x0 - 2 * fit, z1 - z0 - 2 * fit, center: [cx, cz]) }
+  face = extrude(face_plan, 1 mm)
+  sketch flare_out on xz(-70 mm) { o = rect(x1 - x0 - 2 * fit, z1 - z0 - 2 * fit, center: [cx, cz]) }
+  sketch flare_in on xz(-68.4 mm) { o = rect(x1 - x0 - 2 * fit + 3.2 mm, z1 - z0 - 2 * fit + 1.6 mm, center: [cx, cz - 0.8 mm]) }
+  flare = loft([flare_out, flare_in])
+
+  // DA-15 Famicom expansion socket (wide side up) with its two jackpost holes, then the video and audio RCA jacks
+  sketch hole_plan on xz(-69.7 mm) {
+    expansion = polygon([[-77.5 mm, 20.95 mm], [-51.5 mm, 20.95 mm], [-53.1 mm, 11.05 mm], [-75.9 mm, 11.05 mm]])
+    exp_left = circle(d: 3.2 mm, center: [-81.15 mm, 16 mm])
+    exp_right = circle(d: 3.2 mm, center: [-47.85 mm, 16 mm])
+    video = circle(d: 6.6 mm, center: [-33.5 mm, 14 mm])
+    audio = circle(d: 6.6 mm, center: [-17.5 mm, 14 mm])
+  }
+  openings = cut(hole_plan)
+
+  // Labels, read from behind (on the back face, x runs toward -X)
+  // why: the user asked for lettering that prints well. 4 mm letters thickened 0.2 mm give strokes of about 0.9 mm that stay open on the
+  // bed face. AUDIO and VIDEO stand on end between the jacks, where there is room for that size.
+  sketch label_plan on face.start {
+    exp_label = offset(text("EXP", height: 4 mm, font: sans, at: [64.5 mm, 23 mm], align: center), 0.2 mm)
+    audio_label = move(turn(offset(text("AUDIO", height: 4 mm, font: sans, at: [0, 0], align: center), 0.2 mm), 90 deg), by: [27.5 mm, 18 mm])
+    video_label = move(turn(offset(text("VIDEO", height: 4 mm, font: sans, at: [0, 0], align: center), 0.2 mm), 90 deg), by: [43.9 mm, 18 mm])
+  }
+  labels = cut(label_plan, depth: 0.6 mm)
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(face.start, at: [-cx, cz])
+}

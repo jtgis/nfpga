@@ -1,0 +1,18 @@
+partdown 3
+part "nfpga Nose: RESET key" {
+  material "PETG"
+  color "#2B2C2F"
+  made by print(walls: 3, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // A round key in the sloped front, 1.2 mm proud; a flange under the wall keeps it in
+  frame key_out = place(origin: [0, -61 mm - 1.2 mm * 0.70711, 44 mm + 1.2 mm * 0.70711], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
+  frame key_in = place(origin: [0, -61 mm + 2.6 mm * 0.70711, 44 mm - 2.6 mm * 0.70711], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
+  sketch cap_plan on key_out { cap_shape = circle(d: 8.8 mm, center: [-67 mm, 0]) }
+  cap = extrude(cap_plan, 4.2 mm, down: true)
+  sketch flange_plan on key_in { flange_shape = circle(d: 12.4 mm, center: [-67 mm, 0]) }
+  flange = extrude(flange_plan, 1.4 mm, down: true)
+
+  frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(flange.end, at: [-67 mm, -58.17 mm, 41.17 mm])
+}
