@@ -2,12 +2,22 @@
 """Builds the printable build guide and BOM:
   docs/nfpga_build_guide.pdf   cover, the guide (docs/build_guide.md), parts list, full wiring tables
   docs/nfpga_bom.pdf           the parts list on its own
-Needs: python-markdown, Playwright (Chromium), mmdc (Mermaid CLI) for the diagram.
+Needs: python-markdown, Pillow, pypdf, Playwright (Chromium), mmdc (Mermaid CLI) for the diagram,
+and the Inter, Inter Display and DejaVu Sans Mono fonts.
+  pip install markdown pillow pypdf playwright && python3 -m playwright install chromium
+  npm install -g @mermaid-js/mermaid-cli
 Run: python3 tools/mkpdf.py
+Optional: NFPGA_CHROMIUM=/path/to/chromium uses that browser (for both the PDF and mmdc) instead of
+Playwright's own download; MMDC=/path/to/mmdc if mmdc is not on PATH.
 """
 import base64, csv, datetime, html, os, re, subprocess, tempfile
+import json
 import markdown
 from playwright.sync_api import sync_playwright
+
+CHROMIUM = os.environ.get("NFPGA_CHROMIUM")          # optional browser to use instead of Playwright's
+CHROME_ARGS = ["--no-sandbox", "--disable-gpu", "--font-render-hinting=none"]
+MMDC = os.environ.get("MMDC", "mmdc")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
@@ -41,7 +51,11 @@ def mermaid_svg(src):
     open(f"{d}/d.mmd", "w").write(src)
     cfg = f"{d}/c.json"
     open(cfg, "w").write('{"theme":"neutral","themeVariables":{"fontFamily":"Inter, sans-serif","fontSize":"15px"}}')
-    subprocess.run(["mmdc", "-i", f"{d}/d.mmd", "-o", f"{d}/d.svg", "-c", cfg, "-b", "transparent"],
+    pcfg = f"{d}/p.json"
+    pp = {"args": CHROME_ARGS}
+    if CHROMIUM: pp["executablePath"] = CHROMIUM
+    open(pcfg, "w").write(json.dumps(pp))
+    subprocess.run([MMDC, "-i", f"{d}/d.mmd", "-o", f"{d}/d.svg", "-c", cfg, "-p", pcfg, "-b", "transparent"],
                    check=True, capture_output=True)
     svg = open(f"{d}/d.svg").read()
     return f'<div class="diagram">{svg}</div>'
@@ -106,7 +120,7 @@ body { font-family: Inter, sans-serif; font-size: 10pt; line-height: 1.5; color:
 .cover img { width: 100%; border-radius: 4mm; margin-top: auto; background: #F4F3F0; }
 .cover .d { margin-top: 8mm; font-size: 9pt; color: #8a8984; display: flex; justify-content: space-between; }
 .toc { break-after: page; }
-.toc ol { font-size: 12pt; line-height: 2; padding-left: 6mm; }
+.toc ol { font-size: 12pt; line-height: 2; padding-left: 10mm; }
 h1.part { font: 600 26pt 'Inter Display', Inter; letter-spacing: -.02em; margin: 0 0 4mm; break-before: page; }
 h2 { font: 600 17pt 'Inter Display', Inter; letter-spacing: -.015em; margin: 9mm 0 3mm; padding-top: 3mm; border-top: 1.5px solid #121314; break-after: avoid; }
 h3 { font: 600 12.5pt Inter; margin: 6mm 0 2mm; break-after: avoid; }
@@ -146,7 +160,7 @@ def render(parts, out, title):
     from pypdf import PdfWriter, PdfReader
     w = PdfWriter()
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(executable_path=CHROMIUM, args=CHROME_ARGS) if CHROMIUM else p.chromium.launch()
         for h, foot in parts:
             tmp = tempfile.mktemp(suffix=".html"); open(tmp, "w").write(h)
             pg = b.new_page(); pg.goto("file://" + tmp); pg.wait_for_timeout(500)

@@ -10,7 +10,7 @@ import os, re, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
-REPO_URL = "https://github.com/YOUR-USERNAME/nfpga"
+REPO_URL = "https://github.com/jtgis/nfpga"
 ACCENT = "#B8361A"
 WEB = os.path.join(ROOT, "marketing", "web")
 ASSETS = {   # blob id on the ad page -> file
@@ -43,7 +43,7 @@ build = f'''
       <div style="flex: 1 1 460px; min-width: 0">
         <div style="{KICK}">Build it</div>
         <h2 style="{H2}">Make your own nfpga.</h2>
-        <p style="margin: 20px 0 0; color: #3E3D3A; font-size: 18px; max-width: 620px">Three stages, each one a console you can play before you start the next: controller ports, then the cart reader, then composite, audio and the Zapper. Then print the case. The guide has every part, every wire and every step.</p>
+        <p style="margin: 20px 0 0; color: #3E3D3A; font-size: 18px; max-width: 620px">Four stages, each one a console you can play before you start the next. The first is a whole console in its printed case, playing games from microSD with NES and Bluetooth controllers; then the cart reader, the Famicom expansion port, and composite, audio and the Zapper. The guide has every part, every wire and every step.</p>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 12px">
         <a href="nfpga_build_guide.pdf" style="{BTN_DARK}">Build guide (PDF)</a>
@@ -96,6 +96,9 @@ os.makedirs(os.path.join(DOCS, "assets"), exist_ok=True)
 open(os.path.join(DOCS, "index.html"), "w").write(page)
 for f in ASSETS.values():
     s = os.path.join(ROOT, "marketing", f) if f.endswith(".mp4") else os.path.join(WEB, f)
-    shutil.copy(s, os.path.join(DOCS, "assets", f))
+    d = os.path.join(DOCS, "assets", f)
+    if not os.path.exists(s) and os.path.exists(d):   # the film's source is not kept in the repo; keep the copy in docs/
+        continue
+    shutil.copy(s, d)
 open(os.path.join(DOCS, ".nojekyll"), "w").close()
 print("wrote docs/index.html and", len(ASSETS), "assets")
