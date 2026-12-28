@@ -16,7 +16,7 @@ on its own.
 | [`stl/`](stl) | One STL per printed part, each lying on the face it prints on |
 | [`3mf/`](3mf) | The same parts on three plates for a 220 × 220 mm bed: 1 the base, 2 the body, 3 everything else |
 | [`design/`](design) | The source: Partdown text files from Claude's 3D Builds. `main.asm` puts the case together; each `.part` file is one printed part or a stand-in for a board or socket; `build_it.tab` holds the print and assembly steps and `try_it.tab` loads a cart of each kind |
-| [`renders/`](renders) | Pictures of the case, closed, opened up and taken apart. `rear.png` shows the current rear panels; the opened-up and taken-apart pictures still show the older ones from inside (USB-C labelled USB, no USB pad socket) |
+| [`renders/`](renders) | Pictures of the case, closed, opened up and taken apart. All show the current rear panels. |
 
 ## Printing
 
