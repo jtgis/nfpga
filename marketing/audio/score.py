@@ -1,3 +1,4 @@
+import os
 # Original 32 s score for the nfpga ad: soft pad + pulse-wave arpeggio + light kick.
 import numpy as np, wave
 SR = 48000; DUR = 32.0; BPM = 112; beat = 60 / BPM
@@ -47,6 +48,6 @@ out = np.tanh(out * fade * 1.4)
 out = out / np.max(np.abs(out)) * 0.7
 st = np.stack([out, np.roll(out, int(0.011 * SR)) * 0.96], axis=1)   # slight stereo width
 pcm = (st * 32767).astype(np.int16)
-with wave.open('/root/nfpga/marketing/audio/score.wav', 'wb') as w:
+with wave.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'score.wav'), 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 print('ok', pcm.shape)

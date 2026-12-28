@@ -1,5 +1,5 @@
 partdown 3
-part "nfpga Nose: rear panel, expansion and AV" {
+part "nfpga Nose: rear panel, expansion, USB and AV" {
   material "PETG"
   color "#2B2C2F"
   made by print(walls: 3, infill: 30)
@@ -21,23 +21,36 @@ part "nfpga Nose: rear panel, expansion and AV" {
   sketch flare_in on xz(-68.4 mm) { o = rect(x1 - x0 - 2 * fit + 3.2 mm, z1 - z0 - 2 * fit + 1.6 mm, center: [cx, cz - 0.8 mm]) }
   flare = loft([flare_out, flare_in])
 
-  // DA-15 Famicom expansion socket (wide side up) with its two jackpost holes, then the video and audio RCA jacks
+  // DA-15 Famicom expansion socket (wide side up) with its two jackpost holes, the USB pad socket, then the video and audio RCA jacks
+  // why: the user asked for a USB socket for wired pads. The DA-15 moved 2 mm toward the end and the jacks spread apart to make room for it between them;
+  // the video jack stays clear of the deck post behind it.
+  let exp_x = -66.5 mm
+  let usb_x = -27.2 mm
+  let usb_z = 15.8 mm
+  let video_x = -36.8 mm
+  let audio_x = -16 mm
   sketch hole_plan on xz(-69.7 mm) {
-    expansion = polygon([[-77.5 mm, 20.95 mm], [-51.5 mm, 20.95 mm], [-53.1 mm, 11.05 mm], [-75.9 mm, 11.05 mm]])
-    exp_left = circle(d: 3.2 mm, center: [-81.15 mm, 16 mm])
-    exp_right = circle(d: 3.2 mm, center: [-47.85 mm, 16 mm])
-    video = circle(d: 6.6 mm, center: [-33.5 mm, 14 mm])
-    audio = circle(d: 6.6 mm, center: [-17.5 mm, 14 mm])
+    expansion = polygon([[exp_x - 13 mm, 20.95 mm], [exp_x + 13 mm, 20.95 mm], [exp_x + 11.4 mm, 11.05 mm], [exp_x - 11.4 mm, 11.05 mm]])
+    exp_left = circle(d: 3.2 mm, center: [exp_x - 16.65 mm, 16 mm])
+    exp_right = circle(d: 3.2 mm, center: [exp_x + 16.65 mm, 16 mm])
+    video = circle(d: 6.6 mm, center: [video_x, 14 mm])
+    audio = circle(d: 6.6 mm, center: [audio_x, 14 mm])
+    // the pad's plug goes through here; the socket stands upright behind
+    usb = rect(5.6 mm, 12.8 mm, center: [usb_x, usb_z], corner: 0.6 mm)
   }
   openings = cut(hole_plan)
 
+  // USB-A socket pocket from inside: its metal shell sits in it, 1 mm behind the face, and is tacked with hot glue
+  sketch usb_pocket_plan on xz(-68.4 mm) { pocket = rect(7 mm, 14.4 mm, center: [usb_x, usb_z], corner: 0.4 mm) }
+  usb_pocket = cut(usb_pocket_plan, depth: 1.6 mm)
+
   // Labels, read from behind (on the back face, x runs toward -X)
-  // why: the user asked for lettering that prints well. 4 mm letters thickened 0.2 mm give strokes of about 0.9 mm that stay open on the
-  // bed face. AUDIO and VIDEO stand on end between the jacks, where there is room for that size.
+  // why: the user asked for lettering that prints well. Strokes of about 0.8 mm stay open on the bed face.
+  // VIDEO and AUDIO sit above their jacks, since the USB socket took the room between them (AUDIO a little left, clear of the edge, and VIDEO a little right).
   sketch label_plan on face.start {
-    exp_label = offset(text("EXP", height: 4 mm, font: sans, at: [64.5 mm, 23 mm], align: center), 0.2 mm)
-    audio_label = move(turn(offset(text("AUDIO", height: 4 mm, font: sans, at: [0, 0], align: center), 0.2 mm), 90 deg), by: [27.5 mm, 18 mm])
-    video_label = move(turn(offset(text("VIDEO", height: 4 mm, font: sans, at: [0, 0], align: center), 0.2 mm), 90 deg), by: [43.9 mm, 18 mm])
+    exp_label = offset(text("EXP", height: 4 mm, font: sans, at: [-exp_x, 23 mm], align: center), 0.2 mm)
+    video_label = offset(text("VIDEO", height: 3.5 mm, font: sans, at: [39 mm, 23 mm], align: center), 0.2 mm)
+    audio_label = offset(text("AUDIO", height: 3.5 mm, font: sans, at: [19 mm, 23 mm], align: center), 0.2 mm)
   }
   labels = cut(label_plan, depth: 0.6 mm)
 

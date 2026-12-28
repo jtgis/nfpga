@@ -1,5 +1,5 @@
 partdown 3
-part "nfpga Nose: rear panel, SD, USB-C and HDMI" {
+part "nfpga Nose: rear panel, SD, USB-C power and HDMI" {
   material "PETG"
   color "#2B2C2F"
   made by print(walls: 3, infill: 30)
@@ -34,20 +34,24 @@ part "nfpga Nose: rear panel, SD, USB-C and HDMI" {
   }
   pilots = cut(pilot_plan, depth: 6 mm)
 
-  // Openings: microSD slot, USB-C, and room for an HDMI plug's body (the Nano's own socket sits just inside)
+  // Openings: microSD slot, USB-C power in, and room for an HDMI plug's body (the Nano's own socket sits just inside)
+  // why: the USB-C socket's mouth sits just behind the face, so the opening clears the largest plug grip USB-C allows (12.35 × 6.5 mm)
+  param usb_w = 12.9 mm "USB-C opening width"
+  param usb_h = 7 mm "USB-C opening height"
   sketch hole_plan on xz(-69.7 mm) {
     sd = rect(13.2 mm, 3 mm, center: [8.5 mm, 12 mm], corner: 0.8 mm)
-    usb = rect(11.1 mm, 5.1 mm, center: [35.5 mm, 12.5 mm], corner: 1 mm)
+    usb = rect(usb_w, usb_h, center: [35.5 mm, 12.5 mm], corner: 2 mm)
     hdmi = rect(24.5 mm, 16 mm, center: [71.5 mm, 20 mm], corner: 1 mm)
   }
   openings = cut(hole_plan)
 
   // Labels, read from behind (on the back face, x runs toward -X)
   // why: the user asked for lettering that prints well. 4 mm letters thickened 0.2 mm give strokes of about 0.9 mm that stay open on the
-  // bed face. HDMI sits beside its opening, since there's no room under it.
+  // bed face. HDMI stands upright beside its opening, as AUDIO and VIDEO do on the left panel, to leave room for POWER over the USB-C
+  // power input.
   sketch label_plan on face.start {
-    hdmi_label = offset(text("HDMI", height: 4 mm, font: sans, at: [-50.5 mm, 17.5 mm], align: center), 0.2 mm)
-    usb_label = offset(text("USB", height: 4 mm, font: sans, at: [-35.5 mm, 17.5 mm], align: center), 0.2 mm)
+    hdmi_label = move(turn(offset(text("HDMI", height: 4 mm, font: sans, at: [0, 0], align: center), 0.2 mm), 90 deg), by: [-53.7 mm, 18 mm])
+    power_label = offset(text("POWER", height: 4 mm, font: sans, at: [-35.5 mm, 17.5 mm], align: center), 0.2 mm)
     sd_label = offset(text("SD", height: 4 mm, font: sans, at: [-8.5 mm, 17.5 mm], align: center), 0.2 mm)
   }
   labels = cut(label_plan, depth: 0.6 mm)

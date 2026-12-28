@@ -300,7 +300,7 @@
   },
   {
    "title": "Fit the rear left panel",
-   "note": "Drop the panel into its window, face out.\nHold the DA-15 socket on from inside, wide side up, and screw its two hex posts in from outside.\nNut the yellow jack into VIDEO and the white one into AUDIO.",
+   "note": "Drop the panel into its window, face out.\nPush the USB pad socket into its pocket from inside, standing upright with its board toward AUDIO, until its metal shell sits against the face, and tack it with two dabs of hot glue.\nHold the DA-15 socket on from inside, wide side up, and screw its two hex posts in from outside.\nNut the yellow jack into VIDEO and the white one into AUDIO.",
    "moves": [
     {
      "add": "rear_left",
@@ -310,7 +310,12 @@
     {
      "add": "av",
      "on": "rear_left",
-     "from": "+z"
+     "from": "+z",
+     "slide": [
+      0,
+      "-2 mm",
+      0
+     ]
     }
    ]
   },

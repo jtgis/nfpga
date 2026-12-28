@@ -56,8 +56,8 @@ a{color:#121314}a:hover{color:#B8361A}
         <div style="color: #3E3D3A">video outputs at once: HDMI and composite</div>
       </div>
       <div style="background: #F4F3F0; padding: 28px 24px">
-        <div style="font-family: 'Inter Tight', sans-serif; font-size: 44px; font-weight: 600; letter-spacing: -0.03em">3</div>
-        <div style="color: #3E3D3A">controller ports: two NES in front, the Famicom expansion port on the back</div>
+        <div style="font-family: 'Inter Tight', sans-serif; font-size: 44px; font-weight: 600; letter-spacing: -0.03em">4</div>
+        <div style="color: #3E3D3A">controller ports: two NES in front, a USB pad socket and the Famicom expansion port on the back</div>
       </div>
       <div style="background: #F4F3F0; padding: 28px 24px">
         <div style="font-family: 'Inter Tight', sans-serif; font-size: 44px; font-weight: 600; letter-spacing: -0.03em">1</div>
@@ -128,8 +128,8 @@ a{color:#121314}a:hover{color:#B8361A}
         <p style="margin: 8px 0 0; color: #3E3D3A">The 15-pin Famicom expansion port, for the keyboard, expansion pads and the Famicom light gun.</p>
       </div>
       <div>
-        <h3 style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em; margin: 0">Bluetooth, no wires</h3>
-        <p style="margin: 8px 0 0; color: #3E3D3A">Two wireless controllers pair with the radio inside and play alongside the wired pads.</p>
+        <h3 style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em; margin: 0">Bluetooth and USB</h3>
+        <p style="margin: 8px 0 0; color: #3E3D3A">Two wireless controllers pair with the radio inside, and a USB pad plugs into the socket on the back. They play alongside the wired NES pads.</p>
       </div>
     </div>
     <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: center; margin-top: 64px">
@@ -178,7 +178,7 @@ a{color:#121314}a:hover{color:#B8361A}
       <dt style="padding: 16px 0; border-bottom: 1px solid #CFCDC7; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #5C5B57">Slots</dt>
       <dd style="margin: 0; padding: 16px 0; border-bottom: 1px solid #CFCDC7">72-pin NES (front), 60-pin Famicom (top), microSD (rear)</dd>
       <dt style="padding: 16px 0; border-bottom: 1px solid #CFCDC7; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #5C5B57">Controls</dt>
-      <dd style="margin: 0; padding: 16px 0; border-bottom: 1px solid #CFCDC7">2 × NES 7-pin (front), Zapper on port 2; 2 × Bluetooth controllers; Famicom 15-pin expansion port (rear)</dd>
+      <dd style="margin: 0; padding: 16px 0; border-bottom: 1px solid #CFCDC7">2 × NES 7-pin (front), Zapper on port 2; USB-A pad socket (rear); 2 × Bluetooth controllers; Famicom 15-pin expansion port (rear)</dd>
       <dt style="padding: 16px 0; border-bottom: 1px solid #CFCDC7; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #5C5B57">Timing</dt>
       <dd style="margin: 0; padding: 16px 0; border-bottom: 1px solid #CFCDC7">NTSC</dd>
       <dt style="padding: 16px 0; border-bottom: 1px solid #CFCDC7; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #5C5B57">Power</dt>
@@ -201,7 +201,7 @@ a{color:#121314}a:hover{color:#B8361A}
       </div>
       <ol style="flex: 1 1 420px; min-width: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0; border-top: 1px solid #2E2F33">
         <li style="padding: 20px 0; border-bottom: 1px solid #2E2F33; display: flex; gap: 20px"><span style="font-family: 'JetBrains Mono', monospace; color: #FF7A52; font-size: 14px; padding-top: 3px">01</span><span><b style="font-weight: 600">FPGA.</b> <span style="color: #C9C8C3">Sipeed Tang Nano 20K, a Gowin GW2AR-18 running the console's CPU, picture and sound chips, with HDMI and the microSD slot on the board.</span></span></li>
-        <li style="padding: 20px 0; border-bottom: 1px solid #2E2F33; display: flex; gap: 20px"><span style="font-family: 'JetBrains Mono', monospace; color: #FF7A52; font-size: 14px; padding-top: 3px">02</span><span><b style="font-weight: 600">Cart reader.</b> <span style="color: #C9C8C3">A Raspberry Pi Pico W drives the cartridge bus through 5 V shift registers and level shifters, reads every bank and streams the game to the FPGA. Its radio brings in Bluetooth controllers.</span></span></li>
+        <li style="padding: 20px 0; border-bottom: 1px solid #2E2F33; display: flex; gap: 20px"><span style="font-family: 'JetBrains Mono', monospace; color: #FF7A52; font-size: 14px; padding-top: 3px">02</span><span><b style="font-weight: 600">Cart reader.</b> <span style="color: #C9C8C3">A Raspberry Pi Pico W drives the cartridge bus through 5 V shift registers and level shifters, reads every bank and streams the game to the FPGA. Its radio brings in Bluetooth controllers, and its own USB port reads a wired USB pad.</span></span></li>
         <li style="padding: 20px 0; border-bottom: 1px solid #2E2F33; display: flex; gap: 20px"><span style="font-family: 'JetBrains Mono', monospace; color: #FF7A52; font-size: 14px; padding-top: 3px">03</span><span><b style="font-weight: 600">Two slots, one reader.</b> <span style="color: #C9C8C3">72-pin NES and 60-pin Famicom connectors share the bus; a switch in each slot picks the live one, and the other cart never sees a bus strobe.</span></span></li>
         <li style="padding: 20px 0; border-bottom: 1px solid #2E2F33; display: flex; gap: 20px"><span style="font-family: 'JetBrains Mono', monospace; color: #FF7A52; font-size: 14px; padding-top: 3px">04</span><span><b style="font-weight: 600">Saves, both ways.</b> <span style="color: #C9C8C3">The cart's save loads with the game; every byte the game writes to its save memory goes back over a second line and into the cart.</span></span></li>
         <li style="padding: 20px 0; border-bottom: 1px solid #2E2F33; display: flex; gap: 20px"><span style="font-family: 'JetBrains Mono', monospace; color: #FF7A52; font-size: 14px; padding-top: 3px">05</span><span><b style="font-weight: 600">Video and sound.</b> <span style="color: #C9C8C3">HDMI from the board and composite from a resistor converter on the back, made the way the NES's picture chip makes it, with line audio beside it.</span></span></li>

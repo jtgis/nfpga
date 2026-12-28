@@ -1,6 +1,7 @@
 #include "pads.h"
 
 volatile uint8_t pads_now[2];
+volatile uint8_t pads_usb[2];
 
 #define STICK 200       // of 512: past this the stick counts as a direction
 

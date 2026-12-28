@@ -1,17 +1,23 @@
 partdown 3
 part "Internals: RCA jacks and DA-15 socket" {
-  // rough: panel-mount RCA jacks (composite and audio) and the DA-15 Famicom expansion socket, held by the rear left panel
+  // rough: panel-mount RCA jacks (composite and audio), the DA-15 Famicom expansion socket and the upright USB-A pad socket, held by the rear left panel
   material "ABS"
   color "#1d1e21"
   bought
   designation ""
 
-  sketch rca_plan on xz(-68.3 mm) { outline = circle(d: 11 mm, center: [-33.5 mm, 14 mm]) + circle(d: 11 mm, center: [-17.5 mm, 14 mm]) }
+  sketch rca_plan on xz(-68.3 mm) { outline = circle(d: 11 mm, center: [-36.8 mm, 14 mm]) + circle(d: 11 mm, center: [-16 mm, 14 mm]) }
   rca = extrude(rca_plan, 22 mm)
-  sketch exp_flange_plan on xz(-68.3 mm) { outline = rect(39.2 mm, 12.6 mm, center: [-64.5 mm, 16 mm]) }
+  sketch exp_flange_plan on xz(-68.3 mm) { outline = rect(39.2 mm, 12.6 mm, center: [-66.5 mm, 16 mm]) }
   exp_flange = extrude(exp_flange_plan, 0.8 mm)
-  sketch exp_plan on xz(-67.6 mm) { outline = rect(25.2 mm, 10 mm, center: [-64.5 mm, 16 mm]) }
+  sketch exp_plan on xz(-67.6 mm) { outline = rect(25.2 mm, 10 mm, center: [-66.5 mm, 16 mm]) }
   exp_body = extrude(exp_plan, 15.3 mm)
+
+  // USB-A socket on its breakout board, standing upright: shell in the panel's pocket, board beside it
+  sketch usb_plan on xz(-70 mm) { outline = rect(6.6 mm, 14 mm, center: [-27.2 mm, 15.8 mm]) }
+  usb_shell = extrude(usb_plan, 14 mm)
+  sketch usb_board_plan on xz(-68.4 mm) { outline = rect(1.6 mm, 16 mm, center: [-22.9 mm, 15.8 mm]) }
+  usb_board = extrude(usb_board_plan, 18 mm)
 
   frame origin_frame = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

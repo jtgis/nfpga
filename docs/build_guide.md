@@ -1,12 +1,12 @@
 ## Overview
 
-nfpga is a NES and Famicom console built around a Sipeed Tang Nano 20K FPGA board running NESTang. It plays games from a microSD card over HDMI, and from real NES and Famicom carts, which a small cart reader (a Raspberry Pi Pico W) copies into the console in a couple of seconds. Battery saves stay in the cart: the console loads the cart's save at start and writes every change back as you play. It takes two wired NES pads and, through the Pico W's radio, two Bluetooth controllers. It also has a Famicom expansion port on the back for the keyboard and expansion controllers, composite video and line audio for a CRT, the Zapper, and a printed case with a front-loading NES slot behind a flap, an open Famicom slot in the top, and every port in a panel you can reprint on its own.
+nfpga is a NES and Famicom console built around a Sipeed Tang Nano 20K FPGA board running NESTang. It plays games from a microSD card over HDMI, and from real NES and Famicom carts, which a small cart reader (a Raspberry Pi Pico W) copies into the console in a couple of seconds. Battery saves stay in the cart: the console loads the cart's save at start and writes every change back as you play. It takes two wired NES pads, wired USB pads through the Pico W's own USB port, and, through the Pico W's radio, two Bluetooth controllers. It also has a Famicom expansion port on the back for the keyboard and expansion controllers, composite video and line audio for a CRT, the Zapper, and a printed case with a front-loading NES slot behind a flap, an open Famicom slot in the top, and every port in a panel you can reprint on its own.
 
 It is built in four stages. The first is a whole console in its case, playing games from the SD card; each later stage adds one thing and leaves you with a console you can play:
 
 | Stage | You add | You can play |
 |---|---|---|
-| 1 | The case, two NES controller ports, the Pico W, POWER and RESET | ROMs from the microSD card on HDMI, two NES pads and Bluetooth controllers, in the finished case |
+| 1 | The case, two NES controller ports, the Pico W, a USB pad socket, POWER and RESET | ROMs from the microSD card on HDMI, with NES, USB and Bluetooth pads, in the finished case |
 | 2 | The cart reader: NES and Famicom slots and their chips | Your NES and Famicom carts, with their saves, or the SD card |
 | 3 | The Famicom expansion port | The Famicom keyboard, expansion pads and light gun |
 | 4 | Composite video, line audio, port buffers | A CRT through composite, the Zapper |
@@ -18,7 +18,9 @@ flowchart LR
   P2[Port 2 / Zapper] --> NANO
   NES[NES slot] --> PICO
   FC[Famicom slot] --> PICO
-  PICO[Cart reader: Raspberry Pi Pico] -- cart image + save --> NANO[Tang Nano 20K running NESTang]
+  USB[USB pad socket] --> PICO
+  BT[Bluetooth controllers] -.-> PICO
+  PICO[Cart reader: Raspberry Pi Pico W] -- cart image, save, pads --> NANO[Tang Nano 20K running NESTang]
   NANO -- save writes --> PICO
   NANO --> HDMI[HDMI]
   NANO --> AV[Composite + audio]
@@ -34,16 +36,16 @@ The full list with search links is `nfpga_bom_by_stage.xlsx` (cost per stage in 
 
 | Stage | Main parts |
 |---|---|
-| 1 | Tang Nano 20K, microSD card, 2 NES controller ports, perfboard, header sockets, wire; Raspberry Pi Pico W (the Pico WH has its headers fitted), 1N5817, RESET switch, POWER switch, LED, resistor kit; for the case: microSD extension, USB-C female breakout with D+/D−, USB-C male plug breakout, inserts, screws, feet, three colours of PETG |
+| 1 | Tang Nano 20K, microSD card, 2 NES controller ports, perfboard, header sockets, wire; Raspberry Pi Pico W (the Pico WH has its headers fitted), 1N5817, RESET switch, POWER switch, LED, resistor kit; for USB pads: a USB-A female breakout and a micro-USB male plug breakout; for the case: microSD extension, USB-C female breakout with D+/D−, USB-C male plug breakout, inserts, screws, feet, three colours of PETG |
 | 2 | 72-pin NES slot, 60-pin Famicom slot, 74HCT595 ×4, 74HCT04, 74LVC4245A, 74LVC245, 74HCT245, 74HCT157 ×2 (packs, with spares for stages 3 and 4), SOIC adapters, 2 KW10 lever switches, capacitor kit |
 | 3 | DA-15 female socket; a 74HCT245 and 74LVC245 from the stage 2 packs; resistors and capacitors from the kits |
 | 4 | Yellow and white RCA jacks; a 74HCT245 and 74LVC245 from the stage 2 packs; resistors and capacitors from the kits |
 
-Estimated cost to New Brunswick: about CA$191 for stage 1 (about CA$91 of it is the case parts and filament), CA$245 through stage 2, CA$247 through stage 3 and CA$250 through stage 4, or CA$260 with shipping (edit the rate and tax in the sheet).
+Estimated cost to New Brunswick: about CA$196 for stage 1 (about CA$91 of it is the case parts and filament, and about CA$5 the USB pad socket), CA$249 through stage 2, CA$252 through stage 3 and CA$255 through stage 4, or CA$265 with shipping (edit the rate and tax in the sheet).
 
 ## What the parts do
 
-A plain-language guide to the less obvious parts. Stage 1 uses only the Pico W, the 1N5817 diode, two 330 Ω resistors, the LED and the switches from this list; the chips come in at stage 2. Everything here is an ordinary through-hole or surface-mount part; where it goes and what it connects to is in `hardware/wiring.md`.
+A plain-language guide to the less obvious parts. Stage 1 uses only the Pico W, the two USB boards, the 1N5817 diode, two 330 Ω resistors, the LED and the switches from this list; the chips come in at stage 2. Everything here is an ordinary through-hole or surface-mount part; where it goes and what it connects to is in `hardware/wiring.md`.
 
 **Why there are level shifters at all.** Carts and NES controllers were built for 5 V signals. The Nano and the Pico work at 3.3 V and can be damaged by 5 V on their pins, and a 3.3 V signal is too weak for some 5 V chips to read reliably. So every signal between the two worlds passes through a chip made for that job, in the direction it travels.
 
@@ -58,7 +60,8 @@ A plain-language guide to the less obvious parts. Stage 1 uses only the Pico W, 
 | 74HCT245 (×3) | 8-line buffer on 5 V that accepts 3.3 V inputs | Reader board: sends R/W, M2, /ROMSEL and /RD out to the carts at 5 V (stage 2), and the expansion port's OUT and read-strobe lines out at 5 V (stage 3). Stage 4: sends the controller clock and latch out at 5 V |
 | 74HCT157 (×2) | Four 2-way switches: each output copies one of two inputs, picked by one select pin | Only the selected slot gets the "read now" signals. The other slot's lines are held idle, so two carts can never answer at once |
 | SOIC adapter boards | Small boards that turn a surface-mount chip into a DIP footprint | The LVC chips only come in SOIC (1.27 mm pin spacing). Solder the chip onto its adapter first (tack two corners, then each pin with flux), check for bridges with a magnifier, then treat it like a normal DIP chip |
-| Raspberry Pi Pico W | Small microcontroller board (RP2040) with a Bluetooth and Wi-Fi radio | Runs the cart reader program: identifies the cart, reads it, sends it to the Nano and writes saves back. Its radio connects Bluetooth controllers and passes their buttons to the Nano over the same wire as the cart. A plain Pico fits the same place and does everything but Bluetooth |
+| Raspberry Pi Pico W | Small microcontroller board (RP2040) with a Bluetooth and Wi-Fi radio | Runs the cart reader program: identifies the cart, reads it, sends it to the Nano and writes saves back. Its radio connects Bluetooth controllers, and its own USB port reads a wired USB pad; both pass their buttons to the Nano over the same wire as the cart. A plain Pico fits the same place and does everything but Bluetooth |
+| USB-A female breakout and micro-USB male plug breakout | Two small boards: a USB-A socket with four solder pads, and a micro-USB plug with four solder pads | The socket stands upright in the rear left panel for a wired USB pad. Four wires join it to the plug, which goes into the Pico's own USB port. The socket's 5 V comes from the Nano's 5V pin, not from the Pico |
 | 1N5817 | Schottky diode: lets current through one way only, with a small voltage drop | Feeds 5 V into the Pico's VSYS pin while stopping it from flowing back into a computer if you plug the Pico's own USB in. The band marks the end that goes to VSYS |
 | KW10 lever switches (×2) | Tiny switches with a metal lever | One per slot, mounted so a fully seated cart presses the lever. Tells the Pico a cart is in, and which slot it is in |
 | DA-15 female socket | The 15-pin, two-row D connector the Famicom uses for its expansion port | The expansion port, in the rear left panel. Famicom add-ons (keyboard, expansion pads, the Famicom light gun) have the matching plug. Its two hex posts screw through the rear left panel and hold it |
@@ -88,7 +91,7 @@ A plain-language guide to the less obvious parts. Stage 1 uses only the Pico W, 
 
 ## Stage 1: your first build
 
-Stage 1 is a whole console in its case: games from the microSD card on HDMI, two NES pads, Bluetooth controllers through the Pico W, and the POWER and RESET keys. The cart slots, the Famicom expansion port and the composite and audio jacks come later; their places in the case stay empty until then.
+Stage 1 is a whole console in its case: games from the microSD card on HDMI, two NES pads, wired USB pads and Bluetooth controllers through the Pico W, and the POWER and RESET keys. The cart slots, the Famicom expansion port and the composite and audio jacks come later; their places in the case stay empty until then.
 
 Build the electronics on the bench first, check they work, then print the case and put them in.
 
@@ -116,14 +119,17 @@ The Pico lives on the reader board, the 9 × 15 cm perfboard that sits on the ca
 2. Solder the Pico to the board, with D1 (1N5817, band toward VSYS) and R1 (330 Ω) beside it. Keep it clear of the Famicom slot and leave the board's left edge free: U1–U10 go around the slot in stage 2, and U13 and U14 at the left edge in stage 3. Parts can stand about 16.9 mm tall away from the slot.
 3. Wire it to the Nano: Pico GP0 through R1 to Nano 31, Nano 75 to GP1, Nano 41 to GP22, Nano 5V to D1's anode (D1's cathode to VSYS), and GND to GND.
 4. RESET (the 6 × 6 mm tact switch): one leg to GND, the other to both Nano 71 and Pico GP4. The cart LED: Pico GP28 through R10 (330 Ω) to the LED's long leg, short leg to GND. Both go on the switch board behind the nose (see the case, below), so give them wires about 25 cm long; on the bench they can hang loose.
-5. Leave every other Pico pin unconnected. The cart-switch inputs (GP26, GP27) have the Pico's own pull-ups switched on by the firmware, so with nothing on them it sees no cart. The pull-up resistors R2–R9 and the chips come in stage 2.
+5. USB pad socket: solder four wires about 15 cm long between the USB-A female breakout (J10) and the micro-USB male plug breakout (J11): D+ to D+ and D− to D− (twist these two together), GND to GND. Run J10's VBUS to the Nano's 5V pin (or D1's anode), and leave J11's VBUS unconnected, so the Pico isn't fed from that side. Plug J11 into the Pico's own USB port. In the case J10 stands upright in the rear left panel; on the bench it can hang loose.
+6. Leave every other Pico pin unconnected. The cart-switch inputs (GP26, GP27) have the Pico's own pull-ups switched on by the firmware, so with nothing on them it sees no cart. The pull-up resistors R2–R9 and the chips come in stage 2.
 
 `hardware/wiring.md` has the same wiring as tables (stage 1).
 
 ### 3. Software
 
 1. Nano: from stage 1 it runs the nfpga version of NESTang, because plain NESTang doesn't know the RESET key or the link to the Pico. Run `gateware/setup.sh` (fetches NESTang 0.12 and applies `nfpga-nano20k.patch`), open `nestang_nano20k.gprj` in Gowin EDA and press Run All, or run `gw_sh build.tcl nano20k`. Program `impl/pnr/nfpga_nano20k.fs` at 0x000000 as above. NESTang's `firmware.bin` stays as it is.
-2. Pico W: hold BOOTSEL, plug it into a computer and copy `nfpga_reader_w.uf2` onto it. That file is built from `reader/firmware` with the Pico SDK and Bluepad32 4.2.0 (the commands are in the README and at the top of `reader/firmware/CMakeLists.txt`); it is not kept in the repo, because the Bluetooth stack inside it (BTstack) has its own licence. A plain Pico takes `reader/nfpga_reader.uf2`, which has no Bluetooth. The same Pico firmware reads carts from stage 2: nothing to reflash then.
+2. Pico W: unplug J11 from the Pico's USB port, hold BOOTSEL, plug the Pico into a computer and copy `nfpga_reader_w.uf2` onto it, then plug J11 back in. That file is built from `reader/firmware` with the Pico SDK (with its TinyUSB) and Bluepad32 4.2.0 (the commands are in the README and at the top of `reader/firmware/CMakeLists.txt`); it is not kept in the repo, because the Bluetooth stack inside it (BTstack) has its own licence. A plain Pico takes `reader/nfpga_reader.uf2` (ready-built in the repo), with USB pads but no Bluetooth. The same Pico firmware reads carts from stage 2: nothing to reflash then.
+
+   The build makes a second file for each board, `nfpga_reader_w_serial.uf2` (`nfpga_reader_serial.uf2` for a plain Pico). With it the Pico's USB port is a serial port instead of the USB pad socket, for the save-backup menu and, on the Pico W, the Bluetooth commands (see Using it). Copy it on when you need those, then go back to `nfpga_reader_w.uf2`: the Pico SDK can't run its USB serial and USB pads in one firmware. `reader/nfpga_reader_serial.uf2` is the ready-built one for a plain Pico.
 
 The patch adds the cart link (into NESTang's own ROM loader, so the SD menu still works), the wireless pad buttons that arrive over it, the save mirror, the RESET button, the Zapper bits on port 2, the expansion port, and composite and audio outputs. The parts for stages 2–4 plug into this same bitstream, so the Nano needs no reflashing later. It turns off the DualShock 2 option, whose pins it uses.
 
@@ -134,7 +140,8 @@ Put the ROMs on the microSD card, plug in HDMI, the pads and USB-C power. What t
 - The SD menu comes up, as there is no cart. Pick a game with pad 1; Select + Down on pad 1 goes back to the menu.
 - The cart LED stays off. It only lights for a cart, from stage 2.
 - RESET (a short press) restarts the game. Holding it for 2 seconds switches between cart and SD from stage 2; for now nothing visible happens.
-- Bluetooth: put a controller in pairing mode next to the console (see Using it). The Pico W's own LED comes on when it connects, and the pad works alongside the wired one on that port. With the Pico on a computer by USB, its serial port answers p (how many pads are connected) and f (forget every paired pad).
+- USB pad: plug it into the socket on the back. It is player 1 and works alongside the NES pad in port 1; a small USB hub in the socket takes a second pad, as player 2.
+- Bluetooth: put a controller in pairing mode next to the console (see Using it). The Pico W's own LED comes on when it connects, and the pad works alongside the wired one on that port. With the serial-menu firmware on the Pico and the Pico on a computer by USB, its serial port answers p (how many pads are connected) and f (forget every paired pad).
 
 ### 5. Print and build the case
 
@@ -148,12 +155,14 @@ The case is 214 × 142 mm and 54 mm tall, printed in three colours of PETG: a gr
 
 ![Rear: vent slots under the top edge, the rear right panel with HDMI, USB-C and the microSD slot, and the rear left panel with the video and audio jacks and the Famicom expansion port](blob/1c37faab-ea71)
 
+This rear picture shows the older panels: the rear right panel's USB-C port is now labelled POWER, and the rear left panel now has the USB pad socket between the video and audio jacks, with their labels above them.
+
 **Where everything goes:**
 
 - **Nose:** the red POWER key, with the cart LED shining through the slot in it, and the RESET key. Both press switches on a small switch board screwed inside the body. Above the controller ports, the numbers 1 and 2.
 - **Front:** the NES flap, hung on a 1.75 mm filament pin and closing by its own weight; the front port panel at right, holding both controller ports.
 - **Top:** the Famicom slot, open and recessed, straight over its connector.
-- **Rear:** vent slots under the top edge. The rear left panel holds the expansion port (DA-15, held by its hex posts; stage 3), VIDEO (yellow) and AUDIO (white) (stage 4); the rear right panel holds the microSD slot, USB-C (power, and programming the Nano) and the opening for the Nano's own HDMI socket. Each opening is labelled.
+- **Rear:** vent slots under the top edge. The rear left panel holds the expansion port (DA-15, held by its hex posts; stage 3), the USB pad socket (stage 1), VIDEO (yellow) and AUDIO (white) (stage 4); the rear right panel holds the microSD slot, POWER (USB-C: power, and programming the Nano) and the opening for the Nano's own HDMI socket. Each opening is labelled.
 - **Inside, lower level:** the NES tunnel and cart rails, the NES slot board in two slotted posts (stage 2), and the Nano's carrier in four corner clips with its HDMI end at the back.
 - **Inside, upper level:** the deck on five posts, with a notch at each end for the wire bundles (the NES bundle on the left, the Nano's wires on the right); the Famicom slot board between the deck's two fences (stage 2); the reader board on six standoffs above it, with the Pico on it from stage 1. Parts on the reader board can stand about 9.9 mm tall under the Famicom slot's collar and about 16.9 mm elsewhere.
 
@@ -163,7 +172,7 @@ The case is 214 × 142 mm and 54 mm tall, printed in three colours of PETG: a gr
 
 ![Lower level with the deck and reader board out: the NES tunnel and slot board, the Nano on its carrier, the controller ports and the rear sockets in their panels](blob/31959c73-33cb)
 
-**Power and USB in the case.** The rear USB-C breakout's VBUS goes through the POWER switch on the switch board to a USB-C plug breakout that plugs into the Nano; D+ and D− go straight through as a short twisted pair. The same rear port powers the console and lets Gowin Programmer reach the Nano. The Nano's own HDMI socket is the console's HDMI port: it sits just inside the rear right panel. The microSD extension plugs into the Nano's card slot, and its socket screws to the rear right panel. The Pico, and from stage 2 the reader and the carts, take their 5 V from the Nano's 5V pin, so POWER switches everything.
+**Power and USB in the case.** The rear POWER (USB-C) breakout's VBUS goes through the POWER switch on the switch board to a USB-C plug breakout that plugs into the Nano; D+ and D− go straight through as a short twisted pair. The same rear port powers the console and lets Gowin Programmer reach the Nano. The Nano's own HDMI socket is the console's HDMI port: it sits just inside the rear right panel. The microSD extension plugs into the Nano's card slot, and its socket screws to the rear right panel. The Pico, and from stage 2 the reader and the carts, take their 5 V from the Nano's 5V pin, so POWER switches everything.
 
 **Before you print:**
 
@@ -184,7 +193,7 @@ The case is 214 × 142 mm and 54 mm tall, printed in three colours of PETG: a gr
 | nfpga_nose_power_key.stl | Red | On its flange, cap up | 3, 40% | 2 g |
 | nfpga_nose_reset_key.stl | Black | On its flange, cap up | 3, 40% | 1 g |
 
-The body and the base each take 214 mm of the 220 mm bed: keep the skirt within 2 mm and use no brim. Print the three panels first and try each socket in its opening; a rough panel can simply be printed again. In stage 1 only the front panel (controller ports) and the rear right panel (USB-C, microSD, HDMI) hold anything: print the rear left panel too, but its EXP, VIDEO and AUDIO openings stay empty until stages 3 and 4. If you have the DA-15 socket and RCA jacks to hand, try them in their openings now anyway, so a bad fit shows before the case is closed. Then:
+The body and the base each take 214 mm of the 220 mm bed: keep the skirt within 2 mm and use no brim. Print the three panels first and try each socket in its opening; a rough panel can simply be printed again. In stage 1 the front panel (controller ports), the rear right panel (POWER, microSD, HDMI) and the rear left panel's USB pad socket hold something; the rear left panel's EXP, VIDEO and AUDIO openings stay empty until stages 3 and 4. Try the USB-A socket in its pocket too: its metal shell should sit 1 mm behind the face, and a pad's plug should push fully home. If you have the DA-15 socket and RCA jacks to hand, try them in their openings now anyway, so a bad fit shows before the case is closed. Then:
 
 - Run a 2 mm drill bit through the base's two hinge posts by hand, slowly, so the flap's pin turns freely.
 - Pick any strings out of the lettering and numbers with a hobby knife.
@@ -195,14 +204,14 @@ The body and the base each take 214 mm of the 220 mm bed: keep the skirt within 
 1. Lay the front panel face down, slide the two controller ports into its frames from behind, noses through the openings, and tack each with two dabs of hot glue: it peels off if you reprint the panel. Lower the panel, face out, into its window at the base's front right.
 2. Lay the Nano's carrier in the four corner clips, HDMI end to the back. The two slotted posts in front of it stay empty until the NES slot board goes in (stage 2).
 3. Cut 136 mm of 1.75 mm filament with a slanted tip. Hold the flap between the hinge posts, barrel up, and push the pin in from the left, twisting, until its end is flush with the right post. The flap should swing in and fall shut.
-4. Drop the rear left panel into its window, face out. Its EXP, VIDEO and AUDIO openings stay empty for now.
-5. Drop the rear right panel into its window. Push the USB-C breakout and the microSD socket board into their openings and screw them to the bosses: M2.5 × 6 mm for USB-C, M2 × 6 mm for the microSD. Plug the microSD extension and the USB-C plug breakout into the Nano.
+4. Lay the rear left panel face down and push the USB-A socket (J10) into its pocket from behind, standing upright with its board toward AUDIO, until its shell sits against the face; tack it with two dabs of hot glue. Drop the panel into its window, face out. Its EXP, VIDEO and AUDIO openings stay empty for now.
+5. Drop the rear right panel into its window. Push the POWER (USB-C) breakout and the microSD socket board into their openings and screw them to the bosses: M2.5 × 6 mm for USB-C, M2 × 6 mm for the microSD. Plug the microSD extension and the USB-C plug breakout into the Nano.
 6. Slide the deck in, with the Nano's wires in the notch at its right end, and screw it to the five posts with M3 × 8 mm screws.
 7. Lower the reader board, with the Pico on it, onto the six standoffs and screw it down with M2.5 × 6 mm screws. The space between the deck's fences, under the board's slot, stays empty until the Famicom slot board goes in (stage 2).
 8. Turn the body upside down on a soft cloth and drop the red POWER key and the RESET key into their holes from inside, flange last. Set the switch board on its two bosses, switches on the keys, and screw it down with M2 × 6 mm screws. If your switches stand taller than 5 mm, first pack each boss with M2 nuts by the difference and use 10 mm screws. Press POWER: it should click on, and click off.
 9. Tuck the wires in clear of the seam, turn the body over and lower it straight down: the rear panels' tops go under its hooks. Check that every panel sits flat in its window.
 10. Hold the halves together, turn the case over and drive the four M3 × 25 mm countersunk screws up into the inserts, snug but not tight. Stick a rubber foot in each round recess.
-11. Plug in HDMI and USB-C and press POWER: the menu comes up.
+11. Plug in HDMI and USB-C power and press POWER: the menu comes up. A USB pad in the socket on the back works straight away.
 
 Until stage 2 the Famicom slot in the top opens straight onto the reader board: a strip of tape over it keeps dust and small objects out.
 
@@ -276,8 +285,9 @@ The Zapper goes in port 2 and needs a CRT on the composite output: HDMI TVs add 
 
 - **Cart or SD** (from stage 2). A cart in either slot at power-on plays. No cart: the SD menu. **Hold RESET for 2 seconds** to switch between the cart and the SD menu without taking the cart out.
 - **RESET** (a short press) restarts the game, like the NES button. Select + Down on pad 1 restarts the whole console (the cart is read again).
-- **Bluetooth controllers** (Pico W). Put the controller in pairing mode near the console: PlayStation 4 and 5 pads, hold Share (Create) and PS until the light flashes fast; Switch Pro and Xbox pads, hold the small pair button; 8BitDo pads, their Bluetooth pairing button. It connects in a few seconds and reconnects by itself the next time you switch it on. The first controller to connect is player 1, the second player 2, and each works together with the wired pad on that port. Buttons: the D-pad or the left stick for directions; the right-hand face button and the top one are A, the bottom and left-hand ones are B (as an SNES pad plays NES games); Start is Start (Options, +, Menu) and Select is Select (Share, −, View). To make the console forget every paired controller, connect the Pico's USB to a computer, open its serial port and type f; p shows how many are connected.
-- **Saves** in battery carts live in the cart and are written as the game saves; switch off when the game says it has saved, as on an NES. The reader also keeps the save it found at power-on in its own memory (the last 16), so a save that goes wrong can be put back: connect the Pico's USB to a computer, open its serial port, and type l to list them or r and a number to write one back into the cart. Games loaded from the SD card do not keep saves (NESTang 0.12 does not save to the card).
+- **USB pads** (from stage 1). Plug a wired pad into the USB socket on the back: Xbox 360 and other XInput pads (most PC pads, 8BitDo pads in X-input mode), Xbox One and Series pads, PlayStation 4 and 5 pads, Switch Pro pads (and 8BitDo pads in Switch mode) and plain USB pads such as USB SNES-style pads. It is player 1, alongside the NES pad in port 1; a small USB hub in the socket takes a second pad, as player 2. Buttons are as for Bluetooth controllers, below. Plain USB pads number their buttons in no fixed order: the firmware follows the common USB SNES-style pads, so on another plain pad A and B may come out swapped.
+- **Bluetooth controllers** (Pico W). Put the controller in pairing mode near the console: PlayStation 4 and 5 pads, hold Share (Create) and PS until the light flashes fast; Switch Pro and Xbox pads, hold the small pair button; 8BitDo pads, their Bluetooth pairing button. It connects in a few seconds and reconnects by itself the next time you switch it on. The first controller to connect is player 1, the second player 2, and each works together with the wired pad on that port. Buttons: the D-pad or the left stick for directions; the right-hand face button and the top one are A, the bottom and left-hand ones are B (as an SNES pad plays NES games); Start is Start (Options, +, Menu) and Select is Select (Share, −, View). To make the console forget every paired controller, copy the serial-menu firmware onto the Pico (step 3 of stage 1), connect the Pico's USB to a computer, open its serial port and type f; p shows how many are connected.
+- **Saves** in battery carts live in the cart and are written as the game saves; switch off when the game says it has saved, as on an NES. The reader also keeps the save it found at power-on in its own memory (the last 16), so a save that goes wrong can be put back: copy the serial-menu firmware onto the Pico (step 3 of stage 1), connect the Pico's USB to a computer, open its serial port, and type l to list them or r and a number to write one back into the cart. Then copy the normal firmware back for USB pads. Games loaded from the SD card do not keep saves (NESTang 0.12 does not save to the card).
 - **Famicom add-ons** (from stage 3) go in the port at the back (EXP): the keyboard (with Family BASIC), expansion pads (most Famicom games accept one as player 1 or 2) and the Famicom light gun (on a CRT, like the Zapper, from stage 4).
 - **Swap carts with the power off**, as on an NES. Pulling a cart out while it plays drops back to the SD menu.
 - **The light in the POWER key** (the cart LED): on = cart playing and verified; slow blink = playing read-only because the read did not check out, the cart's save is not touched (clean the contacts); fast blink = cart not recognised or its mapper not supported (the SD menu is up); double flash = a save write did not read back.
@@ -290,7 +300,8 @@ The Zapper goes in port 2 and needs a CRT on the composite output: HDMI TVs add 
 - Famicom expansion sound comes from NESTang's own MMC5, Namco 163 and Sunsoft 5B sound, not from the cart.
 - The expansion port's SOUND (pin 2) and /IRQ (pin 3) are not connected; the few add-ons that need them won't work.
 - Bluetooth has not been tried with real controllers yet: the button path from the reader into the console is tested in simulation and the Pico W firmware builds, but pairing can only be checked on hardware. It uses Bluepad32, which lists DualShock 3 and 4, DualSense, Switch Pro and Joy-Cons, Wii and Wii U, Xbox Wireless (the Bluetooth models) and 8BitDo pads. Wireless keyboards and mice are ignored. The Zapper and Famicom add-ons stay wired.
+- USB pads have not been tried on hardware yet, and neither has Bluetooth and USB running together on one Pico W: test both on the bench before the case is closed. The button mapping of each pad family is checked by host tests in `reader/test`, and the firmware builds cleanly with Pico SDK 2.1.1 and Bluepad32 4.2.0, but it has not run on a Pico yet. Xbox One and Series pads, and pads through a hub, are the least certain.
 - The Zapper needs a CRT on composite. The SD menu is on HDMI only.
 - Untested on hardware so far. In simulation the whole patched console loads a cart from the reader, runs it, takes pad input and mirrors saves, and the reader firmware passes its tests against model carts; but the FPGA build has not been run through Gowin's tools here, and real carts are the real test. Bring stage 2 up with a few common carts first.
 
-**Sources:** [NESTang](https://github.com/nand2mario/nestang) (GPLv3, the NES core and SD menu) · [sanni cartreader](https://github.com/sanni/cartreader) (the cart database, GPLv3) · [Bluepad32](https://github.com/ricardoquesada/bluepad32) (Bluetooth controllers, Apache 2.0) · [NESdev wiki](https://www.nesdev.org/wiki/) (cartridge connectors, mappers, 2C02 video levels) · [Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (board and pin headers)
+**Sources:** [NESTang](https://github.com/nand2mario/nestang) (GPLv3, the NES core and SD menu) · [sanni cartreader](https://github.com/sanni/cartreader) (the cart database, GPLv3) · [Bluepad32](https://github.com/ricardoquesada/bluepad32) (Bluetooth controllers, Apache 2.0) · [TinyUSB](https://github.com/hathach/tinyusb) (USB host for wired controllers, MIT, part of the Pico SDK) · [NESdev wiki](https://www.nesdev.org/wiki/) (cartridge connectors, mappers, 2C02 video levels) · [Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (board and pin headers)

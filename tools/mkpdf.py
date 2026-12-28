@@ -141,7 +141,7 @@ a { color: #B8361A; text-decoration: none; }
 figure { margin: 4mm 0; break-inside: avoid; }
 figure img { display: block; width: 100%; max-height: 88mm; object-fit: contain; border-radius: 2mm; background: #F4F3F0; }
 figcaption { font-size: 8.5pt; color: #5C5B57; margin-top: 1.5mm; }
-.diagram { margin: 4mm 0; text-align: center; break-inside: avoid; } .diagram svg { max-width: 100%; height: auto; }
+.diagram { margin: 4mm 0; text-align: center; break-inside: avoid; } .diagram svg { max-width: 100%; max-height: 88mm; height: auto; }
 .note { font-size: 9pt; color: #3E3D3A; background: #F1EFEA; padding: 3mm 4mm; border-radius: 2mm; }
 .wiring table { font-size: 7.8pt; } .wiring td { padding: 1mm 1.6mm; } .wiring h2 { font-size: 14pt; }
 """

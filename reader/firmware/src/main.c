@@ -10,7 +10,8 @@
 // Protecting saves: the cart's save is read twice and must match, and the game dump must match the
 // database, or the cart plays read-only (nothing is written to it). The save as read is also
 // kept in the Pico's flash (16 backups); over USB serial, "l" lists them and "r<n>" + Enter
-// writes backup n back into the cart that is in the slot.
+// writes backup n back into the cart that is in the slot. USB serial is in the serial-menu builds
+// (nfpga_reader*_serial.uf2) only: the others use the Pico's USB port for wired USB pads (NFPGA_USB).
 //
 // LED: off = SD mode / no cart; on = cart playing; slow blink = cart playing read-only because
 // the read did not check out (clean the contacts); fast blink = cart not recognised or its
@@ -25,6 +26,9 @@
 #include "link.h"
 #include "backup.h"
 #include "pads.h"
+#ifdef NFPGA_USB
+#include "usb_pads.h"
+#endif
 
 #define LINK_TX   0      // -> console pin 31 (link_rx), through 330 ohm
 #define LINK_RX   1      // <- console pin 75 (link_tx)
@@ -79,6 +83,7 @@ static void led_update(int mode, uint32_t ms)
     gpio_put(LED_FRONT, on);
 }
 
+#ifndef NFPGA_USB
 static void list_backups(void)
 {
     backup_hdr h;
@@ -102,10 +107,13 @@ static bool restore_backup(int slot)
     printf(ok ? "backup %d written to the cart\n" : "backup %d: some bytes did not stick (dead battery or dirty contacts?)\n", slot);
     return ok;
 }
+#endif
 
 int main(void)
 {
+#ifndef NFPGA_USB
     stdio_usb_init();
+#endif
     bus_init();
     uart_init(uart0, 2684659);                   // the console's 21.477 MHz / 8 (cart_link.v, save_mirror.v)
     gpio_set_function(LINK_TX, GPIO_FUNC_UART);
@@ -122,6 +130,9 @@ int main(void)
 #ifdef NFPGA_BT
     bool bt_up = bt_init();
 #endif
+#ifdef NFPGA_USB
+    usb_pads_start();                            // USB host on the second core
+#endif
     gpio_init(LED_FRONT); gpio_set_dir(LED_FRONT, GPIO_OUT);
 
     bool sd_mode = false, loaded = false, failed = false, need_lock = false, present = false, writes_ok = false;
@@ -129,9 +140,19 @@ int main(void)
     bool long_done = false;
     int led = LED_OFF;
     link_rx_t rx = { 0 };
+#ifndef NFPGA_USB
     char cmd[8]; int cmdn = 0;
-#ifdef NFPGA_BT
+#endif
+#if defined(NFPGA_BT) || defined(NFPGA_USB)
     uint8_t sent_p1 = 0, sent_p2 = 0; uint32_t pads_at = 0;
+#endif
+#ifdef NFPGA_USB
+    const bool pads_on = true;
+#ifdef NFPGA_BT
+    (void)bt_up;                                 // only the serial build reports it
+#endif
+#elif defined(NFPGA_BT)
+    const bool pads_on = bt_up;
 #endif
 
     for (;;) {
@@ -155,11 +176,11 @@ int main(void)
         if (rx_overrun) { rx_overrun = false; if (loaded && writes_ok) led = LED_SAVE_ERR; }
         if (need_lock && (now - last_write > 200 || !present)) { cart_save_lock(&cart); need_lock = false; }
 
-#ifdef NFPGA_BT
-        // ---- wireless pads: on every change, and every 50 ms so the console knows they are still there
+#if defined(NFPGA_BT) || defined(NFPGA_USB)
+        // ---- Bluetooth and USB pads: on every change, and every 50 ms so the console knows they are still there
         {
-            uint8_t p1 = pads_now[0], p2 = pads_now[1];
-            if (bt_up && (p1 != sent_p1 || p2 != sent_p2 || now - pads_at >= 50)) {
+            uint8_t p1 = pads_now[0] | pads_usb[0], p2 = pads_now[1] | pads_usb[1];
+            if (pads_on && (p1 != sent_p1 || p2 != sent_p2 || now - pads_at >= 50)) {
                 link_send_pads(tx, p1, p2);
                 sent_p1 = p1; sent_p2 = p2; pads_at = now;
             }
@@ -188,6 +209,7 @@ int main(void)
             }
         } else { press_at = 0; long_done = false; }
 
+#ifndef NFPGA_USB
         // ---- USB serial: l = list save backups, r<n> = restore one
         int ch = getchar_timeout_us(0);
         if (ch == '\r' || ch == '\n') {
@@ -205,6 +227,7 @@ int main(void)
             } else if (cmdn) printf("l = list save backups, r<number> = write a backup into the cart\n");
             cmdn = 0;
         } else if (ch >= ' ' && ch < 127 && cmdn < (int)sizeof cmd - 1) cmd[cmdn++] = (char)ch;
+#endif
 
         bool ready = gpio_get(READY);
         // console restarted (Select + Down) with the cart loaded: send it again

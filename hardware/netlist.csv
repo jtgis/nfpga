@@ -76,6 +76,7 @@ net,ref,pin,note
 +5V,P2,5,+V
 +5V,SW4,NO,
 +5V,J6,VBUS,
++5V,J10,VBUS,5 V for the pad
 AUD_AC,C26,-,
 AUD_AC,R26,1,
 AUD_AC,J4,tip,
@@ -401,6 +402,8 @@ GND,P1,1,GND
 GND,P2,1,GND
 GND,J5,GND,
 GND,J6,GND,
+GND,J10,GND,
+GND,J11,GND,
 LED_A,R10,2,
 LED_A,LED1,A (long leg),
 LED_DRV,PICO,GP28,cart LED in the POWER key (cart status)
@@ -457,6 +460,10 @@ P2_LATCH,NANO,29,port 2 latch
 P2_LATCH,U11,5,
 P2_LATCH5,U11,15,
 P2_LATCH5,P2,3,LATCH
+PAD_DN,J10,D−,
+PAD_DN,J11,D−,
+PAD_DP,J10,D+,
+PAD_DP,J11,D+,
 PD0,PICO,GP6,data bus D0
 PD0,U6,21,
 PD0,U7,18,

@@ -1,4 +1,4 @@
-// nfpga cart reader: wireless pads (Pico W build). Buttons are NES order, bit 0..7 = A B Select Start Up Down Left Right.
+// nfpga cart reader: wireless pads (Pico W build) and wired USB pads (usb_pads.h). Buttons are NES order, bit 0..7 = A B Select Start Up Down Left Right.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -15,8 +15,11 @@ typedef struct {
 // SNES pad playing NES games. The left stick works as the D-pad. Opposite directions never go out together.
 uint8_t pad_to_nes(const pad_in *p);
 
-// Current buttons of players 1 and 2 (written by the Bluetooth side, read by the main loop).
+// Current buttons of players 1 and 2: pads_now from Bluetooth, pads_usb from USB pads (written by the
+// Pico's second core). The main loop sends both together; each presses the same buttons as the
+// NES pad in that player's port.
 extern volatile uint8_t pads_now[2];
+extern volatile uint8_t pads_usb[2];
 
 #ifdef NFPGA_BT
 bool bt_init(void);                 // starts Bluetooth; pads then pair and reconnect on their own
