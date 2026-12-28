@@ -121,14 +121,17 @@ function ring(x, mat) {
   const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 1.8, 20), metal); pin.position.set(x, 139.5, 14); g.add(pin);
   return g;
 }
+const box = (w, d, h, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
+const holeM = new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: 0.9 });
 const baseG = group(base, deck, boards, reader, conns);
 const flapG = hinged(flap, 5.0, 28.6); baseG.add(flapG);
 const bodyG = group(body, power, reset, switches);
 const frontG = group(frontP, ports);
-const rearLG = group(rearL, av, ring(69, yellowM), ring(85, whiteM));
+// metal shell and tongue of the upright USB-A pad socket between them (its breakout board is in av)
+const usba = new THREE.Group();
+usba.add(box(6.6, 0.8, 14, 75.3, 140.6, 15.8, metal), box(5.0, 0.2, 12.2, 75.3, 141.05, 15.8, holeM), box(1.8, 0.3, 11, 76.2, 141.1, 15.8, whiteM));
+const rearLG = group(rearL, av, ring(65.7, yellowM), ring(86.5, whiteM), usba);
 // metal fronts on the HDMI, USB-C and microSD sockets behind the rear right panel
-const box = (w, d, h, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
-const holeM = new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: 0.9 });
 const hdmi = new THREE.Group(); hdmi.add(box(15.4, 6, 6.2, 174, 134.4, 20.1, metal), box(11.5, 0.4, 2.2, 174, 137.5, 20.6, holeM));
 const usbc = new THREE.Group(); usbc.add(box(8.6, 0.8, 2.9, 138, 141.35, 12.5, metal), box(7.2, 0.2, 1.5, 138, 141.8, 12.5, holeM));
 const sd = new THREE.Group(); sd.add(box(11.6, 0.75, 1.5, 111, 141.38, 12, metal), box(10.6, 0.2, 0.6, 111, 141.8, 12, holeM));

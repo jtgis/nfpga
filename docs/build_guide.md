@@ -153,9 +153,7 @@ The case is 214 × 142 mm and 54 mm tall, printed in three colours of PETG: a gr
 
 ![A Famicom cart standing in the top slot and an NES cart in the front slot](blob/ebd78239-2620)
 
-![Rear: vent slots under the top edge, the rear right panel with HDMI, USB-C and the microSD slot, and the rear left panel with the video and audio jacks and the Famicom expansion port](blob/1c37faab-ea71)
-
-This rear picture shows the older panels: the rear right panel's USB-C port is now labelled POWER, and the rear left panel now has the USB pad socket between the video and audio jacks, with their labels above them.
+![Rear: vent slots under the top edge, the rear right panel with HDMI, POWER (USB-C) and the microSD slot, and the rear left panel with the audio jack, the USB pad socket, the video jack and the Famicom expansion port](blob/1c37faab-ea71)
 
 **Where everything goes:**
 

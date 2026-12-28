@@ -17,8 +17,9 @@ port = srv.server_address[1]
 mode, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
 args = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+CHROMIUM = os.environ.get("NFPGA_CHROMIUM")   # optional browser to use instead of Playwright's own download
 with sync_playwright() as p:
-    b = p.chromium.launch(args=args)
+    b = p.chromium.launch(executable_path=CHROMIUM, args=args + ["--no-sandbox"]) if CHROMIUM else p.chromium.launch(args=args)
     if mode == "stills":
         only = sys.argv[3].split(",") if len(sys.argv) > 3 else None
         for name, (w, h) in {"hero": (2400, 1500), "carts": (2400, 1500), "front": (2400, 1100),
